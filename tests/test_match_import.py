@@ -25,10 +25,12 @@ def payload():
             "stats": {"Periods": {"All": {"stats": [{"stats": stats}]}}},
             "playerStats": {
                 "p": {
-                    "id": 101, "teamId": 10, "name": "Synthetic player",
-                    "stats": [{"stats": {
-                        "minutes": {"key": "minutes_played", "stat": {"value": 90}}
-                    }}],
+                    "id": 101,
+                    "teamId": 10,
+                    "name": "Synthetic player",
+                    "stats": [
+                        {"stats": {"minutes": {"key": "minutes_played", "stat": {"value": 90}}}}
+                    ],
                 }
             },
             "shotmap": {"shots": [{"id": 2, "teamId": 10, "expectedGoals": 0.3}]},
@@ -40,12 +42,19 @@ def manifest(tmp_path):
     raw = gzip.compress(json.dumps(payload()).encode())
     (tmp_path / "1.json.gz").write_bytes(raw)
     doc = {
-        "source": "fotmob", "permission_reference": "synthetic fixture only",
+        "source": "fotmob",
+        "permission_reference": "synthetic fixture only",
         "expected_completed_match_ids": ["1"],
-        "matches": [{
-            "match_id": "1", "path": "1.json.gz", "sha256": hashlib.sha256(raw).hexdigest(),
-            "retrieved_at": "2026-01-02T00:00:00Z", "finished": True, "season": "2025/26",
-        }],
+        "matches": [
+            {
+                "match_id": "1",
+                "path": "1.json.gz",
+                "sha256": hashlib.sha256(raw).hexdigest(),
+                "retrieved_at": "2026-01-02T00:00:00Z",
+                "finished": True,
+                "season": "2025/26",
+            }
+        ],
     }
     path = tmp_path / "manifest.json"
     path.write_text(json.dumps(doc))
