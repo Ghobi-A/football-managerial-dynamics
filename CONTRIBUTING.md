@@ -1,0 +1,2 @@
+# Contributing
+Open a focused branch, explain the football question and define acceptance criteria. Separate provider adapters from research models. Include a reproducible test and provenance for any data-dependent claim. Document metric units, reference population and known missingness. Run the four checks in AGENTS.md. Keep generated data outside Git unless its license explicitly permits redistribution. Review uncertainty and competing explanations before changing public-facing claims.

@@ -3,10 +3,12 @@ id = "manchester-united-managerial-transition"
 club = "Manchester United"
 outgoing_manager = "Rúben Amorim"
 incoming_manager = "Michael Carrick"
-# Populate after verifying official appointments, interim spells and season boundaries.
-transition_date = ""
-baseline_season = ""
-analysis_cutoff = ""
+transition_date = "2026-01-05"
+incoming_appointment_date = "2026-01-13"
+incoming_permanent_date = "2026-05-22"
+incoming_departure_date = "2026-11-12"
+baseline_season = "2025/26"
+analysis_cutoff = "2026-11-12"
 competition = "Premier League"
 
 [analysis]
@@ -16,7 +18,12 @@ pre_transition_matches = 10
 early_post_matches = 5
 min_training_matches = 38
 conditioning_half_life_days = [14, 35, 60, 90]
-# Sensitivity assumptions, not estimated physiological parameters.
+
+[physical_output.weights]
+distance_m = 0.20
+running_m = 0.30
+sprinting_m = 0.25
+sprint_count = 0.25
 
 [data]
 raw_dir = "data/raw"
