@@ -1,0 +1,13 @@
+# Analysis decisions log
+
+Record each choice before inspecting its effect on conclusions. Changes need a dated entry with the reason.
+
+| Date | Decision | Value | Reason |
+|---|---|---|---|
+| 2026-11-29 | Primary baseline | Amorim 2025/26 league matches (n=20) | Protocol: exclude his first season |
+| 2026-11-29 | Carrick blocks | 1–5, 6–10, 11–17; post-preseason 1–7, 8+ | Set in PR #4 before data import |
+| 2026-11-29 | POI weights | 0.20 / 0.30 / 0.25 / 0.25 | A priori, PR #2 |
+| 2026-11-29 | Late-game threshold | minute ≥ 76 | Final quarter of regulation |
+| 2026-11-29 | Within-player eligibility | outfield starters, ≥ 60 min, ≥ 3 apps per period | Avoid substitute per-90 inflation |
+| 2026-11-29 | Equivalence bound (SESOI) | ±0.2 SD of per-90 high-intensity z | Conventional small effect; set before the equivalence test |
+| 2026-11-29 | Monte Carlo draws | 10,000, seed 42 | Tail resolution of 1e-4 |
