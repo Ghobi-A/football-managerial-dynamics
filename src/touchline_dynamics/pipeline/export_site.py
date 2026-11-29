@@ -22,6 +22,13 @@ CENTRAL_FACTORS = (1.0, 0.9, 0.8, 0.7, 0.62, 0.5)
 SELECTION_LEVELS = (0.0, 0.5, 1.0)  # share of the way back to Amorim's shot mix
 
 
+def league_zone_rates(batch: Path) -> dict[str, float]:
+    """xG per team-match by zone for the league-average team (all matches)."""
+    shots = add_zones(pd.read_csv(batch / "shots.csv", dtype=IDS))
+    team_matches = 2 * shots["match_id"].nunique()
+    return (shots.groupby("zone")["xg"].sum() / team_matches).round(4).to_dict()
+
+
 def scenario_grid(batch: Path, team: str) -> list[dict]:
     """Season-equivalent xPts gains over a grid of defensive and shot-selection changes."""
     shots = add_zones(pd.read_csv(batch / "shots.csv", dtype=IDS))
@@ -57,16 +64,19 @@ def run(batch: Path, case_dir: Path, team: str, out: Path) -> dict:
     payload = {
         "phases": extended["phases"],
         "validation": {k: validation[k] for k in ("shot_level", "poisson_residual", "window_sensitivity", "by_block", "decomposition_per_match", "non_overlapping_block_percentile")},
-        "physical": {k: physical[k] for k in ("player_model_pre_match_controls", "mde_80pct_power", "weighting_sensitivity_2526_carrick_minus_amorim_sd")},
+        "physical": {k: physical[k] for k in ("player_model_pre_match_controls", "mde_80pct_power", "weighting_sensitivity_2526_carrick_minus_amorim_sd", "robustness")},
         "half_life": {k: physical["half_life_profile_poi_rel"][k] for k in ("grid_days", "profile_loglik", "identified")},
-        "spatial": spatial,
+        "spatial": {**spatial, "league_zone_xg_pm": league_zone_rates(batch)},
         "transitions": [{k: t[k] for k in ("team", "incoming", "first_match", "bounce_points_minus_xpts", "bounce_xgd_adj_change")} for t in counter["transitions"]],
         "scenarios": load("scenarios.json"),
         "scenario_grid": scenario_grid(batch, team),
     }  # fmt: skip
     bench = case_dir.parent / "benchmark" / "benchmark.json"
     if bench.exists():
-        payload["benchmark"] = json.loads(bench.read_text())["holdout"]
+        full = json.loads(bench.read_text())
+        payload["benchmark"] = full["holdout"]
+        payload["benchmark_reliability"] = full["holdout_reliability"]
+        payload["benchmark_ci"] = full["holdout_logloss_diff_vs_market_ci95"]
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(_clean(payload), allow_nan=False))
     return payload

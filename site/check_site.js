@@ -1,0 +1,42 @@
+// Playwright checks: chart labels match the JSON, mobile overflow, error state.
+// Usage: python -m http.server -d site 8765 & node site/check_site.js /tmp
+const { chromium } = require('playwright');
+const fs = require('fs');
+(async () => {
+  const out = process.argv[2];
+  const d = JSON.parse(fs.readFileSync('site/data/case_study.json'));
+  const b = await chromium.launch(); const errs = [];
+  const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  await p.goto('http://localhost:8765/', { waitUntil: 'networkidle' });
+  await p.screenshot({ path: out + '/desk.png', fullPage: true });
+  const checks = [];
+  const exp = (v) => (v >= 0 ? '+' : '') + v.toFixed(2);
+  const phaseLabels = await p.$$eval('#phase-chart text', ts => ts.map(t => t.textContent));
+  for (const k of ['outgoing_baseline', 'incoming_1_5', 'post_preseason_8_plus']) checks.push([`phase ${k}`, phaseLabels.includes(exp(d.phases[k].points_minus_xpts.mean))]);
+  const decomp = await p.$$eval('#decomp td', ts => ts.map(t => t.textContent));
+  checks.push(['decomp placement amorim', decomp.includes(d.validation.decomposition_per_match.amorim_2526.att_placement.toFixed(2))]);
+  const bench = await p.$$eval('#bench td', ts => ts.map(t => t.textContent));
+  checks.push(['bench market', bench.includes(d.benchmark.market.log_loss.toFixed(3))]);
+  await p.click('#side-toggle button[data-k="attack"]');
+  const z = await p.$$eval('#zone-table td', ts => ts.map(t => t.textContent));
+  checks.push(['attack outside share 26/27', z.includes(Math.round(d.spatial.blocks.carrick_2627.attack.outside_box.shot_share * 100) + '%')]);
+  await p.fill('#central', '4'); await p.dispatchEvent('#central', 'input');
+  const g = d.scenario_grid.find(r => r.central_factor === 0.62 && r.selection_level === 0);
+  const shown = await p.textContent('#gain');
+  checks.push(['simulator', Math.abs(parseFloat(shown) - g.xpts_per_season_gain) < 0.051]);
+  checks.push(['toggles are buttons', (await p.$$('#block-toggle button')).length === 3]);
+  const m = await b.newPage({ viewport: { width: 390, height: 844 } });
+  await m.goto('http://localhost:8765/', { waitUntil: 'networkidle' });
+  checks.push(['mobile no overflow', (await m.evaluate(() => document.documentElement.scrollWidth)) <= 390]);
+  await m.screenshot({ path: out + '/mobile.png', fullPage: true });
+  const dark = await b.newPage({ viewport: { width: 1280, height: 900 }, colorScheme: 'dark' });
+  await dark.goto('http://localhost:8765/', { waitUntil: 'networkidle' });
+  await dark.evaluate(() => document.getElementById('physical').scrollIntoView());
+  await dark.screenshot({ path: out + '/dark.png' });
+  const blocked = await b.newPage(); await blocked.route('**/case_study.json', r => r.abort());
+  await blocked.goto('http://localhost:8765/'); await blocked.waitForTimeout(500);
+  checks.push(['error state', (await blocked.textContent('#status')).includes('Could not load')]);
+  console.log(JSON.stringify({ checks, errs }));
+  await b.close();
+})();

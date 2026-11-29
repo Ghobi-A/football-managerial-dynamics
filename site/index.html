@@ -10,124 +10,183 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<a class="skip" href="#summary">Skip to summary</a>
 <header class="masthead">
   <div class="wrap">
-    <p class="kicker">Touchline Dynamics · Case file 01 · Updated 29 Nov 2026</p>
+    <p class="kicker">Touchline Dynamics · Case file 01 · Data to 28 Nov 2026</p>
     <h1>Beyond the Scoreline</h1>
-    <p class="dek">Carrick's United took 2.29 points a match in his first seventeen games. The chances they created and conceded were worth about 1.5. This file sets out where the difference came from, what was real, and what the club should work on now.</p>
-    <nav class="toc">
-      <a href="#attribution">01 Attribution</a>
-      <a href="#diagnosis">02 Diagnosis</a>
-      <a href="#recommendations">03 Recommendations</a>
-      <a href="#methods">04 Methods &amp; limits</a>
+    <p class="dek">Carrick's United took 2.29 points a match in his first seventeen league games. The chances they created and conceded were worth about 1.5. I wanted to know how much of that was the new manager, how much came with the squad he inherited, and how much was finishing that was never going to last.</p>
+    <nav class="toc" aria-label="Sections">
+      <a href="#summary">Summary</a><a href="#attribution">Attribution</a><a href="#systems">Amorim v Carrick</a>
+      <a href="#physical">Physical output</a><a href="#shots">Shot map</a><a href="#diagnosis">Diagnosis</a>
+      <a href="#recommendations">Recommendations</a><a href="#simulator">Simulator</a><a href="#benchmark">Prediction</a><a href="#methods">Methods</a>
     </nav>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="verdicts" id="verdicts"></section>
+<main class="wrap" aria-busy="true">
+  <p id="status" class="status" role="status">Loading the data…</p>
 
-  <section id="attribution">
-    <h2><span class="num">01</span> What drove the bounce?</h2>
-    <p class="lede">Mostly finishing and goalkeeping, plus one real tactical gain. Replaying each of the 17 matches from its own shots, a surplus as large as the one United got happens 0.3% of the time.</p>
+  <section id="summary" aria-labelledby="h-summary">
+    <h2 id="h-summary"><span class="num">00</span> In short</h2>
+    <div class="verdicts" id="verdicts"></div>
+    <ol class="summary-list">
+      <li><strong>The bounce was mostly finishing and saves.</strong> About +0.7 goals a match came from shot placement, conversion and goalkeeping. With the same goalkeeper, all of it was gone by autumn 2026.</li>
+      <li><strong>One thing genuinely improved.</strong> The switch to a back four cut the chances United conceded in 2025/26.</li>
+      <li><strong>The fade was central and defensive.</strong> After preseason, the central box became 1.45× easier to create in than against the league-average team.</li>
+      <li><strong>No sign of a fitness collapse.</strong> The same players ran as much as under Amorim in 2025/26. The 2026/27 estimate is too imprecise to say more.</li>
+      <li><strong>What to do first:</strong> rebuild the screen in front of the back line and tighten set-piece marking. Judge the head coach on chances, not results, for the first ten matches.</li>
+    </ol>
+  </section>
+
+  <section id="attribution" aria-labelledby="h-attr">
+    <h2 id="h-attr"><span class="num">01</span> What drove the bounce?</h2>
+    <p class="lede">I replayed every match 20,000 times from the shots each side actually took. A points surplus as large as Carrick's turned up in about 0.3–0.4% of replays. That tells you how unusual the results were <em>given those chances</em>. It does not tell you that luck caused them.</p>
     <figure>
-      <figcaption>Points against expected points per match, by phase</figcaption>
-      <div id="phase-chart" class="chart"></div>
-      <p class="note">Expected points come from replaying each team's actual shots as independent chances. Bars show points, and the tick marks show expected points.</p>
+      <figcaption id="cap-phase">Points (bars) against expected points (black marks) per match, by phase. The number above each bar is the gap.</figcaption>
+      <div id="phase-chart" class="chart" role="img" aria-labelledby="cap-phase"></div>
     </figure>
     <div class="two-col">
       <div>
         <h3>Where the extra goals came from</h3>
-        <table id="decomp" class="data"></table>
-        <p class="note">Values are per match. Placement is xGOT minus xG on shots on target. Conversion is goals minus xGOT. Goals prevented is xGOT faced minus goals conceded.</p>
+        <div class="table-scroll"><table id="decomp" class="data"><caption class="sr-only">Goal accounting per match by manager period</caption></table></div>
+        <p class="note">Per match, penalties excluded. Placement is xGOT minus xG; misses count as zero. Conversion is goals minus xGOT. Goals prevented is xGOT faced minus goals conceded. The components add up exactly to the goals scored.</p>
       </div>
-      <div class="callouts">
-        <div class="callout"><h4>What Amorim left</h4><p>The best chance creation of the three periods (1.68 npxG a match) and a physical base that held level through the change.</p></div>
-        <div class="callout"><h4>What Carrick changed</h4><p>A back four from his first match. In 2025/26 opponents' chances fell from 1.32 to 1.15 npxG and were pushed wide and out of the box. That improvement was real.</p></div>
-        <div class="callout warn"><h4>What did not last</h4><p>Shot placement, conversion and saves were worth about +0.8 goals a match. With the same goalkeeper, all of it was gone by autumn 2026.</p></div>
+      <div>
+        <h3>Was it just a new-manager bounce?</h3>
+        <p>Not a typical one. Across the 15 managerial changes in these two seasons, the new man's first ten matches averaged <span id="tr-mean"></span> points a match against expected. Carrick's was the largest. Fifteen cases is too few to say what drives a bounce. In this small sample, how hard the outgoing team ran did not predict it.</p>
+        <div id="transitions" class="chart" role="img" aria-label="Bounce in points minus expected points for each of the 15 managerial changes, United highlighted"></div>
       </div>
     </div>
-    <figure>
-      <figcaption>Same players, same positions: high-intensity output against Amorim's baseline</figcaption>
-      <div id="forest" class="chart"></div>
-      <p class="note">This comes from a hierarchical model with a random intercept per player. It uses 395 starts by 23 players and controls for position, venue and opponent. The shaded band marks ±0.2 SD, the smallest change we set out to care about. Running output is not fitness.</p>
-    </figure>
   </section>
 
-  <section id="diagnosis">
-    <h2><span class="num">02</span> Why did it fade?</h2>
-    <p class="lede">After preseason, United's central box became one of the easiest places in the league to get a good chance. At the other end, more of their own shots came from distance.</p>
-    <div class="toggle" id="block-toggle" role="tablist"></div>
+  <section id="systems" aria-labelledby="h-sys">
+    <h2 id="h-sys"><span class="num">02</span> Amorim against Carrick</h2>
+    <div class="table-scroll"><table class="data matrix">
+      <thead><tr><th scope="col"></th><th scope="col">Amorim 2025/26 (20)</th><th scope="col">Carrick 2025/26 (17)</th><th scope="col">Carrick 2026/27 (10)</th></tr></thead>
+      <tbody id="systems-body"></tbody>
+    </table></div>
+    <p class="note">Green marks the best of the three periods and orange the worst. Each is one season's sample, and the gaps between neighbours are often within noise.</p>
+  </section>
+
+  <section id="physical" aria-labelledby="h-phys">
+    <h2 id="h-phys"><span class="num">03</span> Physical output: continuity, not proof of inheritance</h2>
+    <p class="lede">The same players, compared with themselves in comparable roles, ran about as much under Carrick in 2025/26 as under Amorim. That is what you would see if Carrick inherited a fit squad. You would also see it if he simply kept the running demands the same. Match data cannot tell those two apart.</p>
+    <div class="toggle" id="bound-toggle" role="group" aria-label="Equivalence bound"></div>
+    <figure>
+      <figcaption id="cap-forest">High-intensity output against Amorim's baseline, in standard deviations. Thick bars are model intervals and thin bars resample whole matches. The band is the equivalence bound.</figcaption>
+      <div id="forest" class="chart" role="img" aria-labelledby="cap-forest"></div>
+    </figure>
+    <p class="note" id="forest-note"></p>
+  </section>
+
+  <section id="shots" aria-labelledby="h-shots">
+    <h2 id="h-shots"><span class="num">04</span> Shot map by zone</h2>
+    <div class="controls-row">
+      <div class="toggle" id="side-toggle" role="group" aria-label="Attack or defence"></div>
+      <div class="toggle" id="block-toggle" role="group" aria-label="Manager period"></div>
+    </div>
     <div class="two-col">
       <figure>
-        <figcaption>Chances conceded: xG per match by zone, relative to the league-average team</figcaption>
-        <div id="pitch-def" class="pitch"></div>
+        <figcaption id="cap-pitch">xG per match by zone, as a multiple of the league-average team. Above 1 means more than average.</figcaption>
+        <div id="pitch" class="pitch" role="img" aria-labelledby="cap-pitch"></div>
       </figure>
-      <figure>
-        <figcaption>Own shots: share by zone</figcaption>
-        <div id="attack-mix" class="chart"></div>
-      </figure>
+      <div class="table-scroll"><table id="zone-table" class="data"><caption class="sr-only">Zone table for the selected period</caption></table></div>
     </div>
-    <table id="diag-table" class="data wide"></table>
-    <p class="note">Carrick 2026/27 covers ten league matches. The post-departure period is two matches, too few to diagnose.</p>
   </section>
 
-  <section id="recommendations">
-    <h2><span class="num">03</span> What should change?</h2>
-    <p class="lede">The biggest gain available is defensive, and the club has achieved it before with largely the same squad.</p>
+  <section id="diagnosis" aria-labelledby="h-diag">
+    <h2 id="h-diag"><span class="num">05</span> Why did it fade?</h2>
+    <div class="tiers">
+      <div class="tier"><h3>Established</h3><ul>
+        <li>Central-box xG conceded: 0.64 → 0.66 → <strong>1.06</strong> a match.</li>
+        <li>xG per central shot conceded: 0.13 → 0.14 → <strong>0.22</strong>.</li>
+        <li>Share of own shots from outside the box: 34% → 35% → <strong>45%</strong> (permutation p = 0.017 against Amorim).</li>
+        <li>The finishing and save surpluses of 2025/26 reversed.</li>
+      </ul></div>
+      <div class="tier plausible"><h3>Plausible, not established</h3><ul>
+        <li><strong>Lost screening.</strong> Casemiro started 15 of 17 in 2025/26 and none of 10 in 2026/27. Open-play central xG conceded rose from 0.55 to 0.82.</li>
+        <li><strong>Set pieces and penalties.</strong> Together they explain about a third of the central rise.</li>
+        <li><strong>Full-backs.</strong> Wide-box xG conceded rose to 1.42× the league average.</li>
+        <li><strong>Not transitions,</strong> as far as the data can see: fast-break xG conceded did not rise.</li>
+      </ul></div>
+      <div class="tier needs"><h3>Needs more data</h3><ul>
+        <li>Passes between the lines and into the box: event data.</li>
+        <li>Rest-defence numbers and line height: tracking data.</li>
+        <li>Fitness and training load: club GPS, not match running.</li>
+        <li>Two analysts, blind to each other, coding the roughly 50 central chances conceded in 2026/27 on video.</li>
+      </ul></div>
+    </div>
+    <p class="note">Ten matches after preseason, and two under the current manager (both lost 0–4, too few to diagnose).</p>
+  </section>
+
+  <section id="recommendations" aria-labelledby="h-rec">
+    <h2 id="h-rec"><span class="num">06</span> What should change, in order</h2>
+    <div class="table-scroll"><table class="data matrix">
+      <thead><tr><th scope="col">#</th><th scope="col">Action</th><th scope="col">When</th><th scope="col">Worth, if achieved</th><th scope="col">Confidence</th><th scope="col">Success looks like</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Rebuild the screen in front of the back four, with explicit zone-14 responsibility</td><td>Now</td><td data-scn="central_box_defence_to_carrick_2526_level"></td><td>Medium</td><td>Open-play central xGA ≤ 0.60 over 6 matches</td></tr>
+        <tr><td>2</td><td>Review set-piece marking</td><td>Now</td><td>Part of #1</td><td>Medium</td><td>Set-piece xGA ≤ 0.20 a match</td></tr>
+        <tr><td>3</td><td>Code every central chance conceded on video, then fix what it finds</td><td>By January</td><td>Diagnostic</td><td>High</td><td>Two coders agree on the failure mode of ≥ 80% of chances</td></tr>
+        <tr><td>4</td><td>Work the ball into the box instead of shooting from distance</td><td>Weeks</td><td data-scn="shot_selection_outside_share_to_amorim"></td><td>Medium</td><td>Outside-box share ≤ 35%</td></tr>
+        <tr><td>5</td><td>Judge the head coach on chances, not points, for the first ten matches</td><td>Policy</td><td>Avoids decisions on noise</td><td>High</td><td>Points minus xPts beyond ±6 triggers review, not a verdict</td></tr>
+        <tr><td>6</td><td>If the video confirms it, recruit a midfielder who wins the ball in front of the box</td><td>Window</td><td>Underpins #1</td><td>Low–medium</td><td>Shortlist built from licensed event data</td></tr>
+        <tr class="muted"><td>—</td><td>Conditioning overhaul</td><td>—</td><td>No evidence</td><td>—</td><td>No physical decline detected</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="simulator" aria-labelledby="h-sim">
+    <h2 id="h-sim"><span class="num">07</span> What would it be worth?</h2>
     <div class="simulator">
       <div class="controls">
-        <label>Central-box chances conceded <output id="central-out"></output>
-          <input type="range" id="central" min="0" max="5" step="1" value="0">
-        </label>
-        <label>Shot selection back towards the Amorim mix <output id="select-out"></output>
-          <input type="range" id="select" min="0" max="2" step="1" value="0">
-        </label>
+        <label for="central">Central-box chances conceded <output id="central-out" for="central"></output></label>
+        <input type="range" id="central" min="0" max="5" step="1" value="0">
+        <label for="select">Shot selection back towards Amorim's mix <output id="select-out" for="select"></output></label>
+        <input type="range" id="select" min="0" max="2" step="1" value="0">
       </div>
-      <div class="result">
+      <div class="result" aria-live="polite">
         <p class="big" id="gain">+0.0</p>
-        <p>expected points over a 38-match season</p>
+        <p>expected points over 38 matches</p>
         <p class="note" id="gain-ci"></p>
       </div>
     </div>
-    <p class="note">This is a projection on United's 2026/27 shots: it assumes the same number of shots, independent chances, and the xG in each zone scaled by the chosen amount. It shows what a change would be worth if achieved, not whether coaching can achieve it.</p>
-    <table class="data wide matrix">
-      <thead><tr><th>Priority</th><th>Intervention</th><th>Horizon</th><th>Projected value</th><th>Confidence</th><th>KPI</th></tr></thead>
-      <tbody>
-        <tr><td>1</td><td>Protect the central box: restore the 2025/26 back-four spacing and midfield screen</td><td>Immediate</td><td data-scn="central_box_defence_to_carrick_2526_level"></td><td>Medium–high</td><td>Central-box xGA ≤ 0.70 per match</td></tr>
-        <tr><td>2</td><td>Defend wide areas to the league average</td><td>Immediate</td><td data-scn="wide_box_defence_to_league_average"></td><td>Medium</td><td>Wide-box xGA ≤ league average</td></tr>
-        <tr><td>3</td><td>Fewer speculative long shots; work the ball into the central box</td><td>Coaching, weeks</td><td data-scn="shot_selection_outside_share_to_amorim"></td><td>Medium</td><td>Outside-box share ≤ 35%</td></tr>
-        <tr><td>4</td><td>Judge the head coach on adjusted xG difference and points minus xPts for the first 10–15 matches</td><td>Governance</td><td>Avoids decisions on noise</td><td>High</td><td>Flag cumulative residual beyond ±6</td></tr>
-        <tr><td>5</td><td>Recruit a central profile that limits box shots</td><td>Window</td><td>Underpins priority 1</td><td>Low–medium</td><td>Needs event/tracking data to specify</td></tr>
-        <tr class="muted"><td>—</td><td>Conditioning overhaul</td><td>—</td><td>Not supported</td><td>—</td><td>Output held level through two managers</td></tr>
-      </tbody>
-    </table>
+    <p class="note">This replays United's ten 2026/27 matches with the xG of the chosen zones scaled. It assumes the same number of shots and independent chances. The range shows how much the projection moves from match to match. It is <strong>not</strong> the chance that a tactical change delivers this, and nothing here guarantees it.</p>
   </section>
 
-  <section id="methods">
-    <h2><span class="num">04</span> Methods &amp; limits</h2>
+  <section id="benchmark" aria-labelledby="h-bench">
+    <h2 id="h-bench"><span class="num">08</span> Can public data beat the bookmaker?</h2>
+    <div class="two-col">
+      <div class="table-scroll"><table id="bench" class="data"><caption class="sr-only">Holdout log loss and Brier score by model</caption></table></div>
+      <figure>
+        <figcaption id="cap-cal">Calibration of home-win forecasts (holdout). The diagonal is perfect.</figcaption>
+        <div id="calibration" class="chart" role="img" aria-labelledby="cap-cal"></div>
+      </figure>
+    </div>
+    <p class="note">No. Eleven seasons of Football-Data, with every feature computed before kickoff. On this holdout the simple models sit within noise of each other and just behind the market. LightGBM overfits. I inspected this holdout during development and corrected the goal models after seeing it, so it is labelled compromised. The rest of 2026/27 is reserved untouched.</p>
+  </section>
+
+  <section id="methods" aria-labelledby="h-meth">
+    <h2 id="h-meth"><span class="num">09</span> Methods and limits</h2>
     <div class="two-col">
       <div>
         <h3>Can the data date a conditioning "half-life"?</h3>
-        <div id="halflife" class="chart"></div>
-        <p class="note">This is a profile likelihood. Everything above the dashed line is consistent with the data. That spans 7 days to a year, so the half-life cannot be identified.</p>
+        <div id="halflife" class="chart" role="img" aria-label="Profile likelihood of conditioning half-life: flat from 7 to 365 days"></div>
+        <p class="note">No. Every half-life above the dashed line fits the data, from a week to a year.</p>
       </div>
-      <div>
-        <h3>Prediction benchmark, holdout</h3>
-        <table id="bench" class="data"></table>
-        <p class="note">Log loss on 490 matches from 2025/26 and 2026/27. No model beats the overround-free market.</p>
-      </div>
+      <ul class="limits">
+        <li>Data: 500 Premier League matches from FotMob (team and player running, 12,847 shots with xG and location), checked fixture by fixture against Football-Data.</li>
+        <li>Small samples: 20, 17 and 10 matches.</li>
+        <li>Running metrics measure output, not fitness. FotMob does not publish its speed thresholds.</li>
+        <li>Opponent adjustment uses whole-season data, so it describes rather than forecasts.</li>
+        <li>Pressing, rest defence and spacing need event and tracking data I do not have.</li>
+        <li>FotMob data are used privately without written permission. Only aggregates appear here, and this page is not publicly deployed.</li>
+        <li>Every headline number is reproduced independently in <code>docs/audit/reproduction.md</code>.</li>
+      </ul>
     </div>
-    <ul class="limits">
-      <li>Samples are small: 20, 17 and 10 matches. The post-departure period is two.</li>
-      <li>FotMob physical metrics use undocumented speed thresholds. They measure output, not fitness or training load.</li>
-      <li>Opponent adjustment uses whole-season data, so it describes rather than forecasts.</li>
-      <li>Pressing, rest defence and spacing need event and tracking data that this project does not have.</li>
-      <li>FotMob data are used privately without written permission. Only aggregates appear here.</li>
-    </ul>
   </section>
 </main>
-<footer class="wrap"><p>Touchline Dynamics, an independent research project. Code and methods are on GitHub; no club affiliation.</p></footer>
+<footer class="wrap"><p>Touchline Dynamics is an independent research project with no club affiliation.</p></footer>
 <script src="app.js"></script>
 </body>
 </html>
