@@ -42,8 +42,7 @@ def _fit_sample(
     if full_spell:
         controls["later_season"] = [float(row["season"] != baseline) for row in sample]
     eligible = sum(
-        row["phase"] != "excluded" and (full_spell or row["season"] == baseline)
-        for row in rows
+        row["phase"] != "excluded" and (full_spell or row["season"] == baseline) for row in rows
     )
     result = {"eligible_matches": eligible, "complete_cases": len(sample), "models": {}}
     for name, covariates in (("unadjusted_same_sample", {}), ("context_adjusted", controls)):

@@ -10,8 +10,7 @@ def series():
     times = [start + timedelta(weeks=i) for i in range(32)]
     intervention = times[16]
     y = [
-        1 + 0.1 * (i - 16) - 2 * (i >= 16) - 0.2 * max(i - 16, 0)
-        + 0.02 * ((i % 3) - 1)
+        1 + 0.1 * (i - 16) - 2 * (i >= 16) - 0.2 * max(i - 16, 0) + 0.02 * ((i % 3) - 1)
         for i in range(32)
     ]
     return times, y, intervention
