@@ -21,3 +21,4 @@ reports/figures/*
 !reports/figures/.gitkeep
 *.nc
 *.parquet
+site/data/
