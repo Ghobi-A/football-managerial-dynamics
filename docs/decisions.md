@@ -11,3 +11,5 @@ Record each choice before inspecting its effect on conclusions. Changes need a d
 | 2026-11-29 | Within-player eligibility | outfield starters, ≥ 60 min, ≥ 3 apps per period | Avoid substitute per-90 inflation |
 | 2026-11-29 | Equivalence bound (SESOI) | ±0.2 SD of per-90 high-intensity z | Conventional small effect; set before the equivalence test |
 | 2026-11-29 | Monte Carlo draws | 10,000, seed 42 | Tail resolution of 1e-4 |
+| 2026-11-29 | Prediction holdout | 2025/26 + 2026/27 to round 12 | Fixed before the first holdout scoring |
+| 2026-11-29 | **Deviation:** Dixon-Coles/Poisson promoted-team prior (−0.3/+0.3) and ridge (1.0) | Added *after* the first holdout scoring | The first run gave probability 0 to two matches because promoted teams' parameters diverged. This is a bug fix, but the goal models' holdout is no longer strictly untouched. Rounds 13+ of 2026/27 will be the clean holdout for these models |
