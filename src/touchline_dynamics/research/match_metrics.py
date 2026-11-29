@@ -63,7 +63,8 @@ def prior_opponent_xgd(row: Row, league: list[Row], window: int = 5) -> float | 
     cutoff = datetime.fromisoformat(row["kickoff_utc"]) - timedelta(hours=3)
     history = sorted(
         (
-            r for r in league
+            r
+            for r in league
             if r["team_id"] == row["opponent_id"]
             and datetime.fromisoformat(r["kickoff_utc"]) <= cutoff
         ),
@@ -95,7 +96,9 @@ def match_metrics(row: Row, reference: PhysicalReference) -> Row:
         "xg_per_shot": ratio(xg, number(row, "shots")),
         "shot_accuracy": ratio(number(row, "shots_on_target"), number(row, "shots")),
         "pass_completion": ratio(number(row, "accurate_passes"), number(row, "passes")),
-        "physical_index": physical_score(physical_row(row), reference) if no_red_cards(row) else None,
+        "physical_index": physical_score(physical_row(row), reference)
+        if no_red_cards(row)
+        else None,
         "opponent_physical_index": (
             physical_score(physical_row(row, "opp_"), reference) if no_red_cards(row) else None
         ),
@@ -105,9 +108,21 @@ def match_metrics(row: Row, reference: PhysicalReference) -> Row:
 
 
 SUMMARY_METRICS = (
-    "xg", "opp_xg", "xgd", "npxgd", "xg_per_shot", "shot_accuracy", "pass_completion",
-    "points", "xpts_postmatch", "points_minus_xpts", *METRICS, "physical_index",
-    "opponent_physical_index", "running_h2_minus_h1_m", "sprinting_h2_minus_h1_m",
+    "xg",
+    "opp_xg",
+    "xgd",
+    "npxgd",
+    "xg_per_shot",
+    "shot_accuracy",
+    "pass_completion",
+    "points",
+    "xpts_postmatch",
+    "points_minus_xpts",
+    *METRICS,
+    "physical_index",
+    "opponent_physical_index",
+    "running_h2_minus_h1_m",
+    "sprinting_h2_minus_h1_m",
 )
 
 

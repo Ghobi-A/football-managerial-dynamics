@@ -73,7 +73,9 @@ def assign_phases(rows: list[Row], study: CaseStudy) -> list[Row]:
             elif row["season"] == study.baseline_season:
                 same_season.append(row["match_id"])
                 n = len(same_season)
-                phase = "incoming_1_5" if n <= 5 else "incoming_6_10" if n <= 10 else "incoming_11_plus"
+                phase = (
+                    "incoming_1_5" if n <= 5 else "incoming_6_10" if n <= 10 else "incoming_11_plus"
+                )
                 reason = ""
             else:
                 later_season.append(row["match_id"])

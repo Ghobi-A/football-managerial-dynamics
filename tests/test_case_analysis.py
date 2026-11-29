@@ -36,8 +36,13 @@ def row(mid, day, coach, season="2025/26", team="10"):
 
 def case():
     return CaseStudy(
-        "10", "2025/26", "Rúben Amorim", "Michael Carrick",
-        date(2026, 1, 5), date(2026, 1, 13), date(2026, 11, 12),
+        "10",
+        "2025/26",
+        "Rúben Amorim",
+        "Michael Carrick",
+        date(2026, 1, 5),
+        date(2026, 1, 13),
+        date(2026, 11, 12),
     )
 
 
@@ -51,7 +56,10 @@ def test_phases_coach_and_season():
     ]
     actual = assign_phases(rows, case())
     assert [r["phase"] for r in actual] == [
-        "outgoing_baseline", "excluded", "incoming_1_5", "post_preseason_1_7"
+        "outgoing_baseline",
+        "excluded",
+        "incoming_1_5",
+        "post_preseason_1_7",
     ]
     assert actual[0]["outgoing_final_ten"]
     assert actual[1]["exclusion_reason"] == "interim_period"
@@ -85,12 +93,15 @@ def test_opponent_strength_excludes_future():
 
 
 def test_matched_player_rates():
-    matches = assign_phases([
-        row(1, "2025-12-01", "Ruben Amorim"),
-        row(2, "2025-12-08", "Ruben Amorim"),
-        row(3, "2026-08-20", "Michael Carrick", "2026/27"),
-        row(4, "2026-08-27", "Michael Carrick", "2026/27"),
-    ], case())
+    matches = assign_phases(
+        [
+            row(1, "2025-12-01", "Ruben Amorim"),
+            row(2, "2025-12-08", "Ruben Amorim"),
+            row(3, "2026-08-20", "Michael Carrick", "2026/27"),
+            row(4, "2026-08-27", "Michael Carrick", "2026/27"),
+        ],
+        case(),
+    )
     players = [
         {
             "match_id": str(i),
