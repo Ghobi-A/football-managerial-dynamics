@@ -1,0 +1,23 @@
+[study]
+id = "manchester-united-managerial-transition"
+club = "Manchester United"
+outgoing_manager = "Rúben Amorim"
+incoming_manager = "Michael Carrick"
+# Populate after verifying official appointments, interim spells and season boundaries.
+transition_date = ""
+baseline_season = ""
+analysis_cutoff = ""
+competition = "Premier League"
+
+[analysis]
+seed = 42
+primary_outcome = "xg_differential"
+pre_transition_matches = 10
+early_post_matches = 5
+min_training_matches = 38
+conditioning_half_life_days = [14, 35, 60, 90]
+# Sensitivity assumptions, not estimated physiological parameters.
+
+[data]
+raw_dir = "data/raw"
+processed_dir = "data/processed"
