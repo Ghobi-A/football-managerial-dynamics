@@ -13,7 +13,10 @@ from touchline_dynamics.pipeline.validate_case import manager_block
 from touchline_dynamics.research.match_state import minutes_by_state
 from touchline_dynamics.research.physical_models import (
     efficiency_model,
+    equivalence_grid,
+    fit_diagnostics,
     half_life_profile,
+    match_cluster_bootstrap,
     minimum_detectable_effect,
     mixed_player_model,
     weighting_sensitivity,
@@ -48,15 +51,36 @@ def case_table(case_dir: Path, batch: Path, team: str) -> pd.DataFrame:
     return case.reset_index(drop=True)
 
 
-def player_apps(batch: Path, case: pd.DataFrame) -> pd.DataFrame:
+def player_apps(batch: Path, case: pd.DataFrame, min_minutes: int = 60) -> pd.DataFrame:
     """Qualifying United starts with league-referenced per-90 z-scores and match context."""
     raw = pd.read_csv(batch / "player_match.csv", dtype=IDS)
     raw["started"] = raw["started"].astype(str).eq("True")
-    apps = add_position_zscores(qualifying_appearances(raw))
-    context = ["match_id", "team_id", "block", "is_home", "prior_opponent_xgd", "possession", "leading", "trailing"]  # fmt: skip
+    apps = add_position_zscores(qualifying_appearances(raw, min_minutes))
+    context = ["match_id", "team_id", "kickoff_utc", "block", "is_home", "prior_opponent_xgd", "possession", "leading", "trailing"]  # fmt: skip
     return apps.merge(case[context], on=["match_id", "team_id"]).dropna(
         subset=["prior_opponent_xgd"]
     )
+
+
+def robustness(apps: pd.DataFrame, formula: str, batch: Path, case: pd.DataFrame) -> dict:
+    """Diagnostics, match-clustered intervals and selection/threshold sensitivity."""
+    term = "C(block, Treatment('amorim_2526'))[T.{}]"
+    out = {"diagnostics": fit_diagnostics(apps, formula)}
+    for block in ("carrick_2526", "carrick_2627"):
+        out[f"cluster_bootstrap_{block}"] = match_cluster_bootstrap(
+            apps, formula, term.format(block)
+        )
+    for minutes in (45, 75):
+        alt = player_apps(batch, case, minutes)
+        out[f"min_minutes_{minutes}"] = mixed_player_model(alt, formula)
+    top = apps["player_id"].value_counts().index[:3]
+    out["drop_top3_players"] = mixed_player_model(apps[~apps.player_id.isin(top)], formula)
+    main = mixed_player_model(apps, formula)
+    out["equivalence_by_bound"] = {
+        b: equivalence_grid(main[b]["estimate"], main[b]["se"])
+        for b in ("carrick_2526", "carrick_2627")
+    }
+    return out
 
 
 def run(batch: Path, case_dir: Path, team: str) -> dict:
@@ -93,6 +117,9 @@ def run(batch: Path, case_dir: Path, team: str) -> dict:
         .round(3)
         .to_dict("index"),  # fmt: skip
     }
+    result["robustness"] = robustness(
+        apps, f"z_high_intensity ~ {block} + {PRE_MATCH}", batch, case
+    )
     (case_dir / "physical.json").write_text(json.dumps(result, indent=1))
     return result
 

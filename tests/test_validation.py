@@ -59,3 +59,32 @@ def test_residual_tail_uses_observed_value():
     result = residual_test(m.iloc[[0]], draws=2000)
     assert result["observed_residual"] == pytest.approx(1.0)
     assert result["p_sim_ge_observed"] == pytest.approx(0.5, abs=0.05)
+
+
+def test_decomposition_sums_to_recorded_goals():
+    from touchline_dynamics.research.validation import accounting_gap, decompose
+
+    case = pd.DataFrame(
+        {
+            "match_id": ["m"],
+            "phase": ["p"],
+            "goals_for": [3],
+            "goals_against": [0],
+            "red_cards": [0],
+            "opp_red_cards": [0],
+        }
+    )
+    shots = pd.DataFrame(
+        {
+            "match_id": ["m"] * 5,
+            "team_id": ["u", "u", "u", "o", "u"],
+            "outcome": ["Goal", "Miss", "Goal", "Goal", "AttemptSaved"],
+            "situation": ["RegularPlay", "RegularPlay", "Penalty", "RegularPlay", "RegularPlay"],
+            "is_own_goal": [False, False, False, True, False],
+            "xg": [0.3, 0.2, 0.79, None, 0.1],
+            "xgot": [0.6, 0.0, 0.8, None, 0.05],
+        }
+    )
+    table = decompose(case, shots, "u")
+    assert accounting_gap(table).abs().max() < 1e-9
+    assert table.loc["p", "att_own_goals"] == 1 and table.loc["p", "def_own_goals"] == 0

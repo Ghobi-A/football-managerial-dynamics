@@ -1,5 +1,7 @@
 # First empirical findings (v1, 29 Nov 2026)
 
+> **Superseded by `findings-v2.md` and `docs/audit/`.** v1 overstated two things: the physical result ("not supported" should read "no decline detected") and the precision of the decomposition. It is kept for the record.
+
 These are the first results from real data. They are hypothesis-testing on a
 single case with small samples. Read the caveats before the numbers.
 

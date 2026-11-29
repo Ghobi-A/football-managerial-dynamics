@@ -1,4 +1,11 @@
-# Findings v2: second empirical pass (29 Nov 2026)
+# Findings v2: second empirical pass (29 Nov 2026, audited)
+
+> **Audit corrections (see `docs/audit/`).**
+> - **Decomposition:** recomputed with penalties and own goals separated, and checked to sum exactly to the recorded goals. The bounce components are placement +0.25, conversion +0.20 and goalkeeping +0.26 per match (previously reported as +0.29, +0.25 and +0.25).
+> - **Physical 2026/27:** inconclusive once matches are resampled as clusters (95% interval [−0.37, +0.27] SD). Equivalence is claimed for Carrick 2025/26 only.
+> - **Transitions:** interim spells are now bridged, which adds United, Chelsea and Wolves (n = 15).
+> - **Replay p-value:** it is conditional on the observed shots and the xG model. It is not the probability that luck caused the results.
+> - **Scenario intervals:** they show projection variability only.
 
 v2 replaces the headline claims in `findings-v1.md`. The data are the same (500
 validated Premier League matches; see v1 for coverage). The methods are stronger, and
@@ -13,26 +20,26 @@ the commands at the end.
 |---|---|
 | Residual, independent-Poisson xPts | +12.97 points over 17 matches |
 | Residual, shot-level Poisson-binomial xPts | +12.68 |
-| P(replayed residual ≥ +12.68) | **0.003** (10,000 Monte Carlo replays from each match's own shots; respects the dependence that overlapping windows ignore) |
+| P(replayed residual ≥ +12.68) | **≈0.003–0.004** (10,000–20,000 replays from each match's own shots, two seeds). This is conditional on the recorded chances and an independent-shot xG model: it measures how unusual the results were given the chances, not the probability that luck caused them |
 | Non-overlapping 17-match blocks, other clubs | 97th percentile (38 blocks) |
 | Window sensitivity, first 5 / 10 / 12 / 15 matches | +5.0 / +7.2 / +9.2 / +11.5 (tail p 0.04 / 0.015 / 0.007 / 0.005) |
-| The other 12 league manager changes in the data | mean bounce −0.14 points/match against xPts. United's +0.75/match is an outlier, not the norm |
+| The other 14 league manager changes in the data (n = 15 including United) | mean bounce −0.09 points/match against xPts. United's +0.72/match (first 10) is the largest of the 15 |
 
 Per-match decomposition, Carrick 2025/26 vs Amorim 2025/26 (`research/validation.py::decompose`):
 
 | Component | Amorim | Carrick 25/26 | Change |
 |---|---|---|---|
 | Chances created (npxG) | 1.68 | 1.49 | **−0.19** (worse) |
-| Shot placement, own (xGOT − xG on target) | −0.31 | −0.02 | +0.29 |
-| Post-shot conversion (goals − xGOT) | +0.07 | +0.32 | +0.25 |
+| Shot placement, own (xGOT − xG, non-penalty; misses count as xGOT 0) | −0.27 | −0.02 | +0.25 |
+| Post-shot conversion (goals − xGOT, non-penalty) | +0.09 | +0.29 | +0.20 |
 | Chances conceded (npxGA) | 1.32 | 1.15 | **−0.17** (better) |
-| Goalkeeper goals prevented | +0.04 | +0.29 | +0.25 |
+| Goalkeeper goals prevented (non-penalty) | +0.05 | +0.31 | +0.26 |
 | Opponent red cards per match | 0.10 | 0.18 | +0.08 |
 
 Senne Lammens started all 17 of Carrick's 2025/26 matches. With the same keeper,
 goals prevented fell to +0.03 in 2026/27, which points to shot-stopping variance
 rather than a lasting change. Shot placement and conversion also reverted in 2026/27
-(−0.37 and −0.13). About +0.8 goals per match of the bounce came from finishing and
+(−0.36 and −0.18). About +0.7 goals per match of the bounce came from finishing and
 goalkeeping that did not persist.
 
 ## 2. What did Amorim leave behind, and what did Carrick genuinely improve?
@@ -55,7 +62,7 @@ goalkeeping that did not persist.
 
 What this does and does not show about inheritance:
 - Running output stayed at Amorim-era levels while Carrick altered the shape. That fits
-  the original idea that he worked with an inherited physical base.
+  the original idea that he worked with a physical base built before he arrived. It is continuity, not evidence of causal inheritance.
 - It does **not** show the base was *caused* by Amorim's training. Nor does it show that
   Amorim contributed nothing: we observed output, not fitness.
 - The conditioning half-life is **not identifiable**. Every value from 7 to 365 days is
@@ -81,8 +88,9 @@ The decline arrived after preseason (Carrick 2026/27, n = 10) and was **defensiv
   shot selection.
 - United spent 32 minutes per match trailing in 2026/27, against 12 in 2025/26.
   Game state confounds the late-game numbers.
-- Physical output did not decline: same-player change −0.01 SD, equivalent within ±0.2.
-  So the deterioration is **not** explained by the measured running data.
+- No physical decline was detected (same-player change −0.01 SD). But the match-clustered
+  interval [−0.37, +0.27] is too wide to claim equivalence for 2026/27, so a modest
+  decline cannot be ruled out.
 
 How strong the evidence is:
 - The change-point models do not find a single sharp break in adjusted xG difference.
@@ -101,9 +109,9 @@ the 2026/27 central defensive problem has not visibly eased.
 | H1: results masked underlying performance | **Supported** (tail p = 0.003, robust to the xPts model and window length) |
 | H2: underlying performance deteriorated | **Supported for 2026/27, mostly defensive.** No sharp break at the transition itself |
 | H3: early physical output carried over | **Consistent.** Output was equivalent to Amorim-era levels, but inheritance of *fitness* is not testable with these data |
-| H4: delayed physical decline | **Not supported.** Equivalent to no change within ±0.2 SD in both Carrick seasons |
+| H4: delayed physical decline | **Not supported, not excluded.** No decline was detected; 2025/26 is equivalent within ±0.2 SD, and 2026/27 is inconclusive under match-clustered uncertainty |
 | H5: physical output relates to effectiveness | **League-wide association only** (within-team slope +0.033 xGD per POI point) |
-| Generalisation: does the outgoing state predict the bounce? | No predictor tracks the points bounce (all \|r\| ≤ 0.14, n = 12). Outgoing adjusted xGD is negatively related to the xGD change (r = −0.47 [−0.80, −0.04]), consistent with regression to the mean |
+| Generalisation: does the outgoing state predict the bounce? | n = 15, so power is minimal. The outgoing team's physical output does **not** predict the points bounce (r = 0.05 [−0.55, 0.59]). Outgoing adjusted xGD is negatively related to the later xGD change (r = −0.54 [−0.78, −0.17]), consistent with regression to the mean |
 
 ## 5. Robustness
 

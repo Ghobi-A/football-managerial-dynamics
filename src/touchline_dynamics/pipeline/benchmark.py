@@ -65,24 +65,41 @@ def market_probs(data: pd.DataFrame) -> np.ndarray:
 
 
 def prematch_features(data: pd.DataFrame) -> pd.DataFrame:
-    """Elo difference, rolling form and rest days, each computed before the match."""
+    """Elo difference, rolling form and rest days, each computed before the match.
+
+    Matches are processed in calendar-day groups: every feature for a day is
+    computed before any of that day's results update the state, so same-day
+    (including same-kickoff) matches never inform each other.
+    """
     elo, history, last = Elo(), defaultdict(lambda: deque(maxlen=ROLL)), {}
-    rows, season = [], None
-    for m in data.itertuples():
-        if m.season != season and season is not None:
+    rows, season = {}, None
+    for date, day in data.groupby("date", sort=True):
+        if season is not None and day.season.iloc[0] != season:
             elo.new_season()
-        season = m.season
-        row = {"elo_diff": elo.rating(m.HomeTeam) + 60 - elo.rating(m.AwayTeam)}
-        for side, team in (("h", m.HomeTeam), ("a", m.AwayTeam)):
-            past = np.array(history[team]) if history[team] else np.full((1, 6), np.nan)
-            row.update({f"{side}_{k}": v for k, v in zip(FORM, past.mean(axis=0), strict=True)})
-            row[f"{side}_rest"] = (m.date - last[team]).days if team in last else np.nan
-        rows.append(row)
-        elo.update(m.HomeTeam, m.AwayTeam, int(m.FTHG), int(m.FTAG))
-        history[m.HomeTeam].append([m.FTHG, m.FTAG, m.HS, m.AS, m.HST, m.AST])
-        history[m.AwayTeam].append([m.FTAG, m.FTHG, m.AS, m.HS, m.AST, m.HST])
-        last[m.HomeTeam] = last[m.AwayTeam] = m.date
-    return pd.DataFrame(rows, index=data.index)
+        season = day.season.iloc[0]
+        for m in day.itertuples():
+            rows[m.Index] = _features_for(m, elo, history, last)
+        for m in day.itertuples():
+            _update(m, elo, history, last)
+    return pd.DataFrame.from_dict(rows, orient="index").loc[data.index]
+
+
+def _features_for(m: object, elo: Elo, history: dict, last: dict) -> dict:
+    """Pre-match feature row from the current state."""
+    row = {"elo_diff": elo.rating(m.HomeTeam) + 60 - elo.rating(m.AwayTeam)}
+    for side, team in (("h", m.HomeTeam), ("a", m.AwayTeam)):
+        past = np.array(history[team]) if history[team] else np.full((1, 6), np.nan)
+        row.update({f"{side}_{k}": v for k, v in zip(FORM, past.mean(axis=0), strict=True)})
+        row[f"{side}_rest"] = (m.date - last[team]).days if team in last else np.nan
+    return row
+
+
+def _update(m: object, elo: Elo, history: dict, last: dict) -> None:
+    """Apply one completed match to the state."""
+    elo.update(m.HomeTeam, m.AwayTeam, int(m.FTHG), int(m.FTAG))
+    history[m.HomeTeam].append([m.FTHG, m.FTAG, m.HS, m.AS, m.HST, m.AST])
+    history[m.AwayTeam].append([m.FTAG, m.FTHG, m.AS, m.HS, m.AST, m.HST])
+    last[m.HomeTeam] = last[m.AwayTeam] = m.date
 
 
 def promoted_prior(params: np.ndarray | None, h: np.ndarray, a: np.ndarray, n: int) -> np.ndarray:
@@ -177,6 +194,30 @@ def bootstrap_diff(a: np.ndarray, b: np.ndarray, y: np.ndarray, draws: int = 200
     return [float(np.quantile(means, 0.025)), float(np.quantile(means, 0.975))]
 
 
+def reliability(probs: np.ndarray, y: np.ndarray, bins: int = 5) -> dict[str, list]:
+    """Per-class mean forecast vs observed frequency in quantile bins."""
+    out = {}
+    for c, name in enumerate(("home", "draw", "away")):
+        edges = np.quantile(probs[:, c], np.linspace(0, 1, bins + 1))
+        idx = np.clip(np.searchsorted(edges, probs[:, c], side="right") - 1, 0, bins - 1)
+        out[name] = [
+            [float(probs[idx == b, c].mean()), float((y[idx == b] == c).mean())]
+            for b in range(bins)
+        ]
+    return out
+
+
+def bootstrap_brier_diff(
+    a: np.ndarray, b: np.ndarray, y: np.ndarray, draws: int = 2000
+) -> list[float]:
+    """95% paired bootstrap interval of the per-match Brier difference a - b."""
+    onehot = np.eye(3)[y]
+    diff = ((a - onehot) ** 2).sum(axis=1) - ((b - onehot) ** 2).sum(axis=1)
+    rng = np.random.default_rng(42)
+    means = rng.choice(diff, (draws, len(diff))).mean(axis=1)
+    return [float(np.quantile(means, 0.025)), float(np.quantile(means, 0.975))]
+
+
 def run(raw: Path, out: Path) -> dict:
     """Run development folds and the holdout; write ``benchmark.json``."""
     data = load(raw)
@@ -197,6 +238,12 @@ def run(raw: Path, out: Path) -> dict:
         "holdout": {k: scores(p, y) for k, p in hold.items()},
         "holdout_logloss_diff_vs_market_ci95": {k: bootstrap_diff(p, hold["market"], y) for k, p in hold.items() if k != "market"},
     }  # fmt: skip
+    result["holdout_reliability"] = {k: reliability(p, y) for k, p in hold.items()}
+    result["holdout_brier_diff_vs_market_ci95"] = {
+        k: bootstrap_brier_diff(p, hold["market"], y) for k, p in hold.items() if k != "market"
+    }
+    result["holdout_status"] = "COMPROMISED: inspected during development (see docs/decisions.md)"
+    np.savez(out.with_suffix(".npz"), y=y, **hold)
     out.write_text(json.dumps(result, indent=1))
     return result
 

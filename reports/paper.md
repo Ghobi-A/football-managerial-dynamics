@@ -11,18 +11,22 @@ Amorim. The data are 500 Premier League matches with team and player running dat
 12,847 located shots.
 
 The results exceeded the chances: +12.7 points against shot-level expected points. Replaying
-each match from its own shots gives a residual that large 0.3% of the time. About +0.8 goals
-per match came from finishing and goalkeeping that did not persist into 2026/27.
+each match from its own shots, a residual that large arises in about 0.3–0.4% of replays. That
+figure is conditional on the recorded chances and the xG model; it is not the probability that
+luck caused the results. About +0.7 goals per match came from finishing and goalkeeping that
+did not persist into 2026/27.
 
 Carrick did make one genuine immediate change: a move to a back four that cut chances
-conceded. Players' physical output was statistically equivalent to Amorim-era levels within
-±0.2 standard deviations in both Carrick seasons. That fits continuity but cannot identify
-inherited fitness, and the conditioning half-life is not identifiable.
+conceded. Players' physical output in 2025/26 was statistically equivalent to Amorim-era levels within
+±0.2 standard deviations. For 2026/27 the estimate is inconclusive once matches are resampled
+as clusters. That is continuity of output, not evidence of inherited fitness, and the
+conditioning half-life is not identifiable.
 
 After preseason, performance fell, mainly through central-box chances conceded, which rose
 to 1.45× the league average. More long-range shooting also concealed poorer shot selection.
-None of the 12 other managerial changes in the data showed a comparable bounce, and the
-outgoing team's physical output did not predict the size of a bounce.
+United's bounce was the largest of the 15 managerial changes in the data. The outgoing
+team's physical output did not predict the size of a bounce, though with n = 15 that test has
+little power.
 
 ### 1. The football question
 Clubs judge new managers on early results. Football is low-scoring, so 10–20 matches of
@@ -78,11 +82,13 @@ The question is what the evidence supports, not which manager was better.
 ### 4. Results
 **4.1 The bounce was mostly variance.** The headline numbers:
 - Points minus shot-level xPts over the first 17 matches: +12.68. The tail probability
-  under replay is 0.003, and the same pattern holds over windows of 5 to 17 matches.
-- Finishing and goalkeeping were +0.29, +0.25 and +0.25 goals per match against Amorim's
-  baseline, and all three reverted in 2026/27.
+  under replay is about 0.003–0.004 (conditional on the recorded chances), and the same
+  pattern holds over windows of 5 to 17 matches.
+- Shot placement, conversion and goalkeeping were +0.25, +0.20 and +0.26 goals per match
+  against Amorim's baseline (non-penalty; the accounting sums exactly to recorded goals), and
+  all three reverted in 2026/27.
 - Chance creation actually fell (npxG 1.68 → 1.49).
-- The other 12 changes averaged −0.14 points per match against xPts.
+- The 15 changes in the data (including United) averaged −0.09 points per match against xPts.
 
 **4.2 One genuine improvement.** Carrick's move from a back three to 4-2-3-1 came with
 better defending:
@@ -90,9 +96,12 @@ better defending:
 - opponents took more shots from outside the box;
 - wide-box vulnerability fell to 0.56× the league average.
 
-**4.3 Physical output was continuous.** The same-player change was +0.01 SD [−0.12, 0.14]
-in 2025/26 and −0.01 SD [−0.18, 0.16] in 2026/27, equivalent to zero within ±0.2 SD. The
-result holds across all five weighting schemes. The conditioning half-life is not
+**4.3 Physical output: continuity in 2025/26, inconclusive in 2026/27.** In 2025/26 the
+same-player change was +0.01 SD (match-clustered 95% interval [−0.17, 0.14]), equivalent to zero
+within ±0.2 SD. In 2026/27 it was −0.01 SD, but the clustered interval [−0.37, 0.27] is too wide
+for equivalence. The model converged; 65% of the variance is between players. The result is
+stable across minutes thresholds, dropping the three most-used players, and five weighting
+schemes. Equivalence fails at a stricter ±0.1 SD bound. The conditioning half-life is not
 identifiable from these data.
 
 **4.4 Deterioration after preseason was defensive and central.**
@@ -101,9 +110,11 @@ identifiable from these data.
 - Neither the change-point models nor the synthetic control find a sharp break: the
   synthetic control failed its pre-fit gate, and no effect is claimed.
 
-**4.5 Generalisation.** Across the 12 other changes, outgoing physical output, outgoing
-xGD and squad continuity did not track the points bounce. Outgoing xGD was negatively
-related to its later change, consistent with regression to the mean.
+**4.5 Generalisation (n = 15, low power).** The outgoing team's physical output did not
+track the points bounce (r = 0.05, [−0.55, 0.59]), and neither did squad continuity. Outgoing
+xGD was negatively related to its later change (r = −0.54, [−0.78, −0.17]), consistent with
+regression to the mean. Fifteen transitions cannot rule out moderate effects in either
+direction.
 
 **4.6 Prediction.** No model beat the market. Simple models (Elo, Poisson) matched richer
 feature models, and LightGBM did worst among the learned models.
@@ -125,14 +136,16 @@ feature models, and LightGBM did worst among the learned models.
 - **Sporting directors:** evaluate the first 10–15 matches on opponent-adjusted xG
   difference and points minus xPts. Flag cumulative residuals beyond ±6 points.
 - **Coaching staff:** the largest available gain is central-box protection, worth about
-  +10 xPts per season if restored to the 2025/26 level. It was achieved before with
-  largely the same squad.
-- **Performance staff:** running output held steady through two managers and a
-  preseason, so a conditioning overhaul is not supported by these data.
+  +10 xPts per season *if* restored to the 2025/26 level (a mechanical projection; no
+  intervention is guaranteed to achieve it). The 2025/26 side included Casemiro, absent in
+  2026/27, so "the same squad" is only partly true.
+- **Performance staff:** no decline in running output was detected, so a conditioning
+  overhaul is not supported by these data. The 2026/27 estimate is imprecise.
 - **Recruitment:** profile central players by the shots they prevent in the box. Event
   and tracking data are needed to locate the role.
 
-See `docs/recommendations.md` for the opportunity matrix and KPIs.
+See `docs/briefing.md` for the tiered briefing (findings, plausible mechanisms, data needs)
+and `docs/recommendations.md` for the opportunity matrix and KPIs.
 
 ### 7. Limitations
 - **Small samples:** 20, 17 and 10 matches. Post-departure analysis rests on 2 matches.

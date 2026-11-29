@@ -78,32 +78,67 @@ def block_percentile(league: pd.DataFrame, value: float, window: int, exclude: s
     return {"percentile": float((sums < value).mean()), "blocks": len(sums)}
 
 
+def _side_components(g: pd.DataFrame) -> dict[str, float]:
+    """Goal accounting for one side's non-own-goal shots.
+
+    Identity: npxg + placement + conversion = non-penalty goals, because misses
+    and posts carry xGOT = 0. Penalties are kept apart as xG and conversion.
+    """
+    pen, goal = g["situation"] == "Penalty", g["outcome"] == "Goal"
+    xgot = g["xgot"].fillna(0.0)
+    return {
+        "npxg": g.loc[~pen, "xg"].sum(),
+        "placement": (xgot - g["xg"])[~pen].sum(),
+        "conversion": goal[~pen].sum() - xgot[~pen].sum(),
+        "pen_xg": g.loc[pen, "xg"].sum(),
+        "pen_conversion": goal[pen].sum() - g.loc[pen, "xg"].sum(),
+    }
+
+
 def decompose(case: pd.DataFrame, shots: pd.DataFrame, team: str) -> pd.DataFrame:
-    """Per-phase sums separating chance quality, placement, conversion and goalkeeping."""
-    s = shots[shots["match_id"].isin(case["match_id"])].copy()
-    s["own"] = s["is_own_goal"].astype(bool)
-    s["goal"] = (s["outcome"] == "Goal") & ~s["own"]
-    s["pen"] = s["situation"] == "Penalty"
-    s["for_us"] = s["team_id"] == team
-    s = s.merge(case[["match_id", "phase"]], on="match_id")
-    on_target = s["xgot"].notna()
+    """Per-phase goal accounting for and against ``team``.
+
+    For each side: npxG, shot placement (xGOT - xG, off-target shots count as
+    xGOT 0), post-shot conversion (goals - xGOT), penalty xG and conversion,
+    and own goals credited to that side. ``gk_goals_prevented`` is minus the
+    opponents' non-penalty conversion. Components sum to recorded goals.
+    """
+    s = shots[shots["match_id"].isin(case["match_id"])].merge(
+        case[["match_id", "phase"]], on="match_id"
+    )
+    own = s["is_own_goal"].astype(bool)
+    ours = s["team_id"] == team
     rows = {}
-    for (phase, ours), g in s.groupby(["phase", "for_us"]):
-        t = on_target.loc[g.index]
-        rows.setdefault(phase, {})
-        side = "att" if ours else "def"
-        rows[phase].update(
-            {
-                f"{side}_npxg": g.loc[~g["pen"], "xg"].sum(),
-                f"{side}_pen_xg": g.loc[g["pen"], "xg"].sum(),
-                f"{side}_placement": (g.loc[t, "xgot"] - g.loc[t, "xg"]).sum(),
-                f"{side}_conversion": g["goal"].sum() - g.loc[t, "xgot"].sum(),
-                f"{side}_own_goals_benefit": int(s.loc[s["own"] & (s["for_us"] != ours)].groupby("phase").size().get(phase, 0)),
-            }
-        )  # fmt: skip
+    for phase, g in s.groupby("phase"):
+        o, us = own.loc[g.index], ours.loc[g.index]
+        att = _side_components(g[~o & us])
+        dfn = _side_components(g[~o & ~us])
+        rows[phase] = {
+            **{f"att_{k}": v for k, v in att.items()},
+            **{f"def_{k}": v for k, v in dfn.items()},
+            "att_own_goals": int((o & ~us & (g["outcome"] == "Goal")).sum()),
+            "def_own_goals": int((o & us & (g["outcome"] == "Goal")).sum()),
+        }
     table = pd.DataFrame(rows).T
     table["gk_goals_prevented"] = -table["def_conversion"]
     counts = case.groupby("phase").agg(
-        matches=("match_id", "count"), red_for=("red_cards", "sum"), red_against=("opp_red_cards", "sum")
-    )  # fmt: skip
+        matches=("match_id", "count"),
+        goals_for=("goals_for", "sum"),
+        goals_against=("goals_against", "sum"),
+        red_for=("red_cards", "sum"),
+        red_against=("opp_red_cards", "sum"),
+    )
     return counts.join(table)
+
+
+def accounting_gap(table: pd.DataFrame) -> pd.Series:
+    """Recorded goals minus the sum of attacking components (should be zero)."""
+    parts = [
+        "att_npxg",
+        "att_placement",
+        "att_conversion",
+        "att_pen_xg",
+        "att_pen_conversion",
+        "att_own_goals",
+    ]
+    return table["goals_for"] - table[parts].sum(axis=1)

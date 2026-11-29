@@ -100,3 +100,58 @@ def weighting_sensitivity(
         after = subset["block"] != "amorim_2526"
         out[name] = float(index[subset.index][after].mean() - index[subset.index][~after].mean())
     return out
+
+
+EQUIVALENCE_BOUNDS = (0.1, 0.2, 0.3)
+BOOT_DRAWS = 200
+
+
+def fit_diagnostics(apps: pd.DataFrame, formula: str) -> dict[str, float | bool]:
+    """Convergence, player variance share and lag-1 within-player residual correlation."""
+    fit = smf.mixedlm(formula, apps, groups=apps["player_id"]).fit(reml=True)
+    resid = pd.Series(fit.resid, index=apps.index)
+    ordered = apps.assign(r=resid).sort_values(["player_id", "kickoff_utc"])
+    lag = ordered.groupby("player_id")["r"].shift()
+    player_var = float(fit.cov_re.iloc[0, 0])
+    return {
+        "converged": bool(fit.converged),
+        "player_variance_share": player_var / (player_var + float(fit.scale)),
+        "lag1_residual_corr": float(ordered["r"].corr(lag)),
+    }
+
+
+def match_cluster_bootstrap(
+    apps: pd.DataFrame, formula: str, term: str, draws: int = BOOT_DRAWS
+) -> dict:
+    """Percentile interval for one block contrast, resampling whole matches.
+
+    Players in the same match share opponent, weather and game state, so the
+    model-based standard error can be too small; resampling matches respects that.
+    """
+    rng = np.random.default_rng(42)
+    matches = apps["match_id"].unique()
+    groups = {m: g for m, g in apps.groupby("match_id")}
+    estimates = []
+    for _ in range(draws):
+        sample = pd.concat(
+            [
+                groups[m].assign(match_id=f"{m}_{i}")
+                for i, m in enumerate(rng.choice(matches, len(matches)))
+            ],
+            ignore_index=True,
+        )
+        try:
+            fit = smf.mixedlm(formula, sample, groups=sample["player_id"]).fit(reml=True)
+            estimates.append(fit.params.get(term, np.nan))
+        except (np.linalg.LinAlgError, ValueError):
+            continue
+    low, high = np.nanquantile(estimates, [0.025, 0.975])
+    return {
+        "ci95": [float(low), float(high)],
+        "successful_draws": int(np.isfinite(estimates).sum()),
+    }
+
+
+def equivalence_grid(estimate: float, se: float) -> dict[str, bool]:
+    """Whether equivalence holds at each candidate bound (reported, not re-chosen)."""
+    return {f"±{b}": tost(estimate, se, b)["equivalent_within_bound"] for b in EQUIVALENCE_BOUNDS}

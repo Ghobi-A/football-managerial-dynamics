@@ -16,20 +16,36 @@ WINDOW = 10  # matches either side of the change
 MIN_SIDE = 5  # minimum matches required on each side
 
 
+def _spells(group: pd.DataFrame) -> list[pd.DataFrame]:
+    """Consecutive runs of matches under the same coach."""
+    run_id = (group["coach"].fillna("?") != group["coach"].fillna("?").shift()).cumsum()
+    return [g for _, g in group.groupby(run_id, sort=True)]
+
+
 def find_transitions(matches: pd.DataFrame) -> list[dict]:
-    """Coach changes per team with at least ``MIN_SIDE`` matches on each side."""
+    """Coach changes with at least ``MIN_SIDE`` matches either side.
+
+    A short interim spell (fewer than ``MIN_SIDE`` matches) between two longer
+    spells is bridged: the transition is outgoing -> incoming, flagged ``interim``.
+    """
     found = []
     for team, group in matches.sort_values("kickoff_utc").groupby("team_id"):
-        coaches = group["coach"].fillna("?").to_numpy()
-        for i in range(1, len(coaches)):
-            if coaches[i] == coaches[i - 1]:
+        spells = _spells(group)
+        for i in range(1, len(spells)):
+            before, after, interim = spells[i - 1], spells[i], False
+            if len(before) < MIN_SIDE:
                 continue
-            before = group.iloc[max(0, i - WINDOW) : i]
-            after = group.iloc[i : i + WINDOW]
-            before = before[before["coach"] == coaches[i - 1]]
-            after = after[after["coach"] == coaches[i]]
-            if len(before) >= MIN_SIDE and len(after) >= MIN_SIDE:
-                found.append({"team_id": team, "before": before, "after": after})
+            if len(after) < MIN_SIDE and i + 1 < len(spells):
+                after, interim = spells[i + 1], True
+            if len(after) >= MIN_SIDE and after["coach"].iloc[0] != before["coach"].iloc[0]:
+                found.append(
+                    {
+                        "team_id": team,
+                        "before": before.tail(WINDOW),
+                        "after": after.head(WINDOW),
+                        "interim": interim,
+                    }
+                )
     return found
 
 
@@ -60,6 +76,7 @@ def transition_table(matches: pd.DataFrame, players: pd.DataFrame) -> pd.DataFra
                 "squad_continuity": squad_continuity(players, b, a),
                 "formation_changed": a["formation"].mode().iloc[0] != b["formation"].mode().iloc[0],
                 "after_preseason": a["season"].iloc[0] != b["season"].iloc[0],
+                "interim_bridged": t["interim"],
                 "bounce_points_minus_xpts": a["points_minus_xpts"].mean(),
                 "bounce_xgd_adj_change": a["xgd_adj"].mean() - b["xgd_adj"].mean(),
                 "bounce_poi_rel_change": a["poi_rel"].mean() - b["poi_rel"].mean(),
