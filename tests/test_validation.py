@@ -1,0 +1,61 @@
+import itertools
+
+import pandas as pd
+import pytest
+
+from touchline_dynamics.models.expected_points import goal_distribution, shot_outcome_probabilities
+from touchline_dynamics.research.match_state import minutes_by_state, validate_scores
+from touchline_dynamics.research.validation import add_shot_xpts, residual_test
+
+
+def test_poisson_binomial_matches_enumeration():
+    xg = [0.1, 0.5, 0.3]
+    brute = [0.0] * 4
+    for hits in itertools.product([0, 1], repeat=3):
+        p = 1.0
+        for h, q in zip(hits, xg, strict=True):
+            p *= q if h else 1 - q
+        brute[sum(hits)] += p
+    assert goal_distribution(xg) == pytest.approx(brute)
+
+
+def test_certain_chance_wins():
+    assert shot_outcome_probabilities([1.0], []) == pytest.approx((1, 0, 0))
+
+
+def _match():
+    m = pd.DataFrame(
+        {
+            "match_id": ["m", "m"],
+            "team_id": ["a", "b"],
+            "opponent_id": ["b", "a"],
+            "goals_for": [1, 1],
+        }
+    )
+    s = pd.DataFrame(
+        {
+            "match_id": ["m", "m"],
+            "team_id": ["a", "a"],
+            "minute": [30, 60],
+            "outcome": ["Goal", "Goal"],
+            "is_own_goal": [False, True],
+            "xg": [0.5, None],
+        }
+    )
+    return m, s
+
+
+def test_own_goal_credited_to_opponent_and_states():
+    m, s = _match()
+    assert validate_scores(s, m) == 1.0
+    state = minutes_by_state(s, m).set_index("team_id")
+    assert state.loc["a"].to_dict() == {"match_id": "m", "leading": 30, "level": 60, "trailing": 0}
+
+
+def test_residual_tail_uses_observed_value():
+    m, s = _match()
+    m = add_shot_xpts(m, s)
+    m["points"] = [3, 0]
+    result = residual_test(m.iloc[[0]], draws=2000)
+    assert result["observed_residual"] == pytest.approx(1.0)
+    assert result["p_sim_ge_observed"] == pytest.approx(0.5, abs=0.05)
