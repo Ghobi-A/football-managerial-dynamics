@@ -12,6 +12,7 @@ from touchline_dynamics.pipeline import (
     counterfactual_case,
     export_site,
     extended_case,
+    falloff_case,
     fit_case,
     physical_case,
     scenario_case,
@@ -36,6 +37,7 @@ def outputs(tmp_path_factory):
     physical_case.run(batch, case, UNITED)
     spatial_case.run(batch, case, UNITED, root / "figures")
     counterfactual_case.run(batch, case, UNITED)
+    falloff_case.run(case, UNITED, root / "figures")
     scenario_case.run(batch, case, UNITED)
     export_site.run(batch, case, UNITED, root / "site.json")
     return batch, case, root
@@ -44,7 +46,7 @@ def outputs(tmp_path_factory):
 def test_every_stage_writes_its_output(outputs):
     _, case, root = outputs
     for name in ("summary.json", "longitudinal.json", "extended.json", "validation.json", "physical.json",
-                 "spatial.json", "counterfactual.json", "scenarios.json"):  # fmt: skip
+                 "spatial.json", "counterfactual.json", "scenarios.json", "falloff.json"):  # fmt: skip
         assert json.loads((case / name).read_text())
     assert (root / "figures" / "shot_maps_by_block.png").exists()
     site = json.loads((root / "site.json").read_text())

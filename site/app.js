@@ -198,11 +198,36 @@ function halfLife(h) {
   h.grid_days.forEach((d, i) => { if (i % 2 === 0) text(root, x(i), ht - 6, `${d}d`, "middle"); });
 }
 
+const PRESS = {
+  opp_pass_completion: ["Opponents' pass completion", "higher means less pressure on the ball"],
+  ppda_proxy: ["PPDA (proxy)", "higher means less pressing"],
+  high_speed_m: ["High-speed running", "running plus sprinting distance"],
+  sprint_count: ["Sprints", "number of sprints"],
+};
+
+function pressChart(f, metric) {
+  const blocks = f.block_means[metric], keys = Object.keys(blocks), w = 720, h = 240, pad = 40;
+  const lo = -2, hi = 2, root = canvas("press-chart", w, h), y = (v) => pad / 2 + ((hi - v) / (hi - lo)) * (h - pad * 1.5);
+  const bw = (w - pad) / keys.length;
+  [-2, -1, 0, 1, 2].forEach((t) => { svg("line", { x1: pad, x2: w - 4, y1: y(t), y2: y(t), stroke: t === 0 ? css("--ink-soft") : css("--rule") }, root); text(root, 4, y(t) + 4, t); });
+  keys.forEach((k, i) => {
+    const b = blocks[k], cx = pad + bw * i + bw / 2;
+    svg("line", { x1: cx, x2: cx, y1: y(Math.min(hi, b.ci95[1])), y2: y(Math.max(lo, b.ci95[0])), stroke: css("--ink-soft"), "stroke-width": 2 }, root);
+    const dot = svg("circle", { cx, cy: y(b.mean), r: 7, fill: i === 0 ? css("--calm") : css("--signal") }, root);
+    svg("title", {}, dot).textContent = `${k}: ${fmt(b.mean)} SD (${b.n} matches)`;
+    text(root, cx, h - 8, k.replace("Carrick", "C"), "middle");
+    text(root, cx + 10, y(b.mean) + 4, fmt(b.mean));
+  });
+  const s = f.step_changes[metric].amorim_to_carrick_2526;
+  $("press-note").textContent = `${PRESS[metric][0]} (${PRESS[metric][1]}). Amorim to Carrick 2025/26: ${fmt(s.difference)} SD, interval ${s.ci95[0].toFixed(2)} to ${s.ci95[1].toFixed(2)}, permutation p = ${s.p_permutation.toFixed(3)}.`;
+}
+
 function render(d, rerender = false) {
   if (rerender) { ["decomp", "bench"].forEach((id) => $(id).replaceChildren()); }
   verdicts(); phaseChart(d.phases); decompTable(d.validation.decomposition_per_match);
   transitions(d.transitions); systems(d.phases, d.validation.decomposition_per_match, d.spatial);
   toggle("bound-toggle", { "0.1": "±0.1 SD", "0.2": "±0.2 SD (pre-set)", "0.3": "±0.3 SD" }, (k) => forest(d.physical, Number(k)), "0.2");
+  if (d.falloff) toggle("press-toggle", Object.fromEntries(Object.entries(PRESS).map(([k, v]) => [k, v[0]])), (k) => pressChart(d.falloff, k), "opp_pass_completion");
   shotSection(d.spatial); simulator(d.scenario_grid, d.scenarios);
   if (d.benchmark) bench(d.benchmark, d.benchmark_ci, d.benchmark_reliability);
   halfLife(d.half_life);

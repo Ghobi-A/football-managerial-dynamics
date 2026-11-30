@@ -17,6 +17,8 @@ decline after preseason was defensive and central, with central-box danger risin
 league average. It was not a measurable drop in running. The same players' physical output held at
 Amorim-era levels in 2025/26, which is continuity, not proof of inherited fitness.
 
+Pressing fell at the handover rather than at the end of the tenure. Opponents' pass completion rose 1.05 SD against Amorim's side, and Carrick's pressing partly recovered in his final matches.
+
 The biggest available gain is rebuilding the screen in front of the back four, worth about
 **+10 points a season if achieved**.
 

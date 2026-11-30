@@ -90,6 +90,37 @@ No conditioning overhaul: there is no evidence for one.
 | Outside-box shot share | ≤ 35% |
 | Points − xPts | Review beyond ±6 |
 
+**8. Did pressing and physical output fall away during Carrick's tenure?**
+
+Metrics are standardised against the other teams playing the *same round*, so league-wide
+weekly drift (weather, congestion, fatigue) cancels. Values are in SD; positive means more than
+that weekend's league average. PPDA is a whole-pitch proxy: opponent passes per tackle,
+interception or foul.
+
+| Per match, vs same-round teams | Amorim 25/26 | C 1–5 | C 6–10 | C 11–17 | C 26/27 1–7 | C 26/27 8–10 |
+|---|---|---|---|---|---|---|
+| PPDA proxy (higher = less pressing) | **−0.44** | +0.02 | +0.07 | **+0.28** | −0.06 | −0.93 |
+| Opponents' pass completion | **−0.58** | +0.53 | −0.08 | **+0.83** | +0.18 | +0.35 |
+| High-speed running (running + sprinting) | −0.58 | −0.77 | −1.10 | −0.77 | **−1.20** | +0.15 |
+
+- **Pressing dropped at the handover, not at the end of the tenure.**
+  - Amorim's side pressed harder than the league. Against Carrick's 2025/26 matches, the PPDA
+    proxy rose by **+0.58 SD** (95% interval [0.15, 1.05], permutation p = 0.017), and
+    opponents' pass completion rose by **+1.05 SD** ([0.47, 1.64], p = 0.002).
+  - Pressing kept drifting lower across Carrick's first season, to its weakest in matches 11–17.
+- **No falloff as the tenure ended.** In 2026/27 pressing and high-speed running both *rose*
+  over Carrick's last matches. Sprints rose +3.0 SD per 10 matches, but on only 8 matches
+  with full controls. Neither change from 2025/26 to 2026/27 is significant.
+- **Team high-speed running** was already below the league under Amorim (−0.58). It sat lower
+  under Carrick, with the low point at the start of 2026/27 (−1.20, interval [−1.38, −1.01]).
+  The Amorim-to-Carrick step (−0.29 SD) is not significant (p = 0.16).
+- **Team and player views agree.** The same players' per-90 output was unchanged (answer 2). Team
+  totals move with selection, possession (55.6% in early 2026/27 against 53.4% under Amorim) and
+  game state, not with individual running.
+- **How to read it:** the evidence fits a tactical choice (a back four sitting off the ball)
+  better than a conditioning decline. Chances conceded *fell* in 2025/26 even as pressing eased.
+  That is a plausible reading, not a proven mechanism.
+
 ## Hypothesis scorecard
 
 | Part of the original hypothesis | Verdict |
@@ -98,6 +129,7 @@ No conditioning overhaul: there is no evidence for one.
 | Underlying performance deteriorated | **Supported for 2026/27, mainly defensive.** No sharp break at the transition |
 | Early physical output carried over | **Consistent (2025/26).** Inheritance of fitness is not testable |
 | Physical decline followed | **Not detected.** 2026/27 is inconclusive |
+| Pressing fell away as the tenure progressed | **Partly.** Pressing dropped at the handover and drifted lower through 2025/26 (+0.58 SD PPDA, p = 0.017). It recovered, rather than collapsed, at the end |
 | Outgoing intensity predicts a bounce (15 transitions) | **No relationship found** (r = 0.05, [−0.55, 0.59]). Very low power |
 
 ## Prediction benchmark

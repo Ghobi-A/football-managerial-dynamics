@@ -151,6 +151,11 @@ def doc_checks() -> list[tuple[str, bool]]:
         ).replace("-", "−"),
         "+9.8": f"{scn['central_box_defence_to_carrick_2526_level']['xpts_per_season_gain']:+.1f}",
     }
+    fall = json.loads((CASE / "falloff.json").read_text())["step_changes"]
+    expected["+0.58 SD"] = f"{fall['ppda_proxy']['amorim_to_carrick_2526']['difference']:+.2f} SD"
+    expected["+1.05 SD"] = (
+        f"{fall['opp_pass_completion']['amorim_to_carrick_2526']['difference']:+.2f} SD"
+    )
     text = Path("docs/FINDINGS.md").read_text()
     return [
         (f"FINDINGS.md quotes {quoted}", quoted in text and quoted == actual)
