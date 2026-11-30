@@ -1,6 +1,6 @@
 # Briefing: sporting director and coaching staff
 
-*Manchester United, league matches to 28 Nov 2026. This briefing reads with `findings-v2.md`, `audit/` and `recommendations.md`.*
+*Manchester United, league matches to 28 Nov 2026. This briefing reads with `docs/FINDINGS.md`, `audit/` and `recommendations.md`.*
 
 ## Tier 1: established findings (reproduced independently; see `docs/audit/reproduction.md`)
 

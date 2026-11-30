@@ -1,7 +1,7 @@
 # Beyond the Scoreline
 ## Results, chances and physical output across Manchester United's 2026 managerial transition
 
-*Working paper, v2 (29 November 2026). All numbers come from `docs/findings-v2.md`.*
+*Working paper, v2 (29 November 2026). All numbers come from `docs/FINDINGS.md`.*
 
 ### Abstract
 Michael Carrick took 2.29 points per match from his first 17 Premier League matches after
@@ -160,5 +160,5 @@ and `docs/recommendations.md` for the opportunity matrix and KPIs.
 ### 8. Data permission and reproducibility
 - FotMob pages are used privately without written permission. Raw data and the fetcher
   are not published, and public deployment awaits a permission decision.
-- All analysis is reproducible with the commands in `docs/findings-v1.md` and
-  `docs/findings-v2.md`, using fixed seeds and a validated manifest of SHA-256 hashes.
+- All analysis is reproducible with the commands in `docs/archive/findings-v1.md` and
+  `docs/FINDINGS.md`, using fixed seeds and a validated manifest of SHA-256 hashes.
