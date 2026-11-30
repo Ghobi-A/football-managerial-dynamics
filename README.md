@@ -8,7 +8,9 @@ A research-driven football analytics framework investigating managerial transiti
 
 Did Manchester United's transition from Rúben Amorim to Michael Carrick produce sustainable underlying improvement, or did an initial results uplift partly reflect inherited conditions and subsequent regression? The case study is a starting point for a wider Premier League transition framework, not a predetermined conclusion.
 
-**Status:** research scaffold; no empirical findings, acquired datasets or fitted models yet.
+**Status:** audited second empirical pass (29 Nov 2026) on 500 validated Premier League matches. Headline numbers reproduced independently (14/14). Final prediction holdout (Dec 2026 to end of season) is untouched until the season ends.
+
+- **Start here:** [Findings v2](docs/findings-v2.md) · [Briefing](docs/briefing.md) · [Paper](reports/paper.md) · [Release checklist](docs/release-checklist.md)
 
 - [Research protocol](docs/research-protocol.md): hypotheses, estimands, confounding and falsification.
 - [Data contract](docs/data-contract.md): canonical grain and feature timing.
