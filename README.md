@@ -29,7 +29,7 @@ The biggest available gain is rebuilding the screen in front of the back four, w
 - **[Paper](reports/paper.md):** methods, results, competing explanations, limitations.
 - **[Model cards](docs/models/model-cards.md):** the prediction benchmark. No model beats the market.
 - **[Reproduction](docs/audit/reproduction.md)** and **[release checklist](docs/release-checklist.md).**
-- **Site:** `site/`, a static page ready for Vercel.
+- **Site:** live at [ghobi-a.github.io/Portfolio/projects/touchline-dynamics](https://ghobi-a.github.io/Portfolio/projects/touchline-dynamics/index.html). The source in `site/` is also ready for Vercel.
 
 ## Quick start
 

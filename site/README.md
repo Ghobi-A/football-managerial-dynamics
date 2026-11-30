@@ -21,6 +21,10 @@ python site/serve_with_csp.py   # http://127.0.0.1:8766 with production headers
 make check-site                 # serves on 8765 and runs check_site.js
 ```
 
+## Live copy
+
+The portfolio serves a copy at `https://ghobi-a.github.io/Portfolio/projects/touchline-dynamics/index.html` (GitHub Pages). That copy uses the portfolio's bundled fonts, so it loads nothing remote. To update it, copy `site/` into `Portfolio/projects/touchline-dynamics/` and keep its font changes.
+
 ## Deploy (Vercel)
 
 1. In Vercel, import the GitHub repository.
