@@ -186,7 +186,7 @@ function bench(b, ci, rel) {
   [["market", css("--ink")], ["elo_logit", css("--calm")], ["lightgbm", css("--signal")]].forEach(([k, colour], i) => {
     const pts = rel[k].home;
     svg("polyline", { points: pts.map(([p, o]) => `${x(p)},${y(o)}`).join(" "), fill: "none", stroke: colour, "stroke-width": 2 }, root);
-    text(root, w - 8, 16 + i * 14, label[k], "end").setAttribute("style", `fill:${colour}`);
+    text(root, w - 8, 16 + i * 14, label[k], "end").setAttribute("fill", colour);
   });
 }
 
@@ -198,7 +198,8 @@ function halfLife(h) {
   h.grid_days.forEach((d, i) => { if (i % 2 === 0) text(root, x(i), ht - 6, `${d}d`, "middle"); });
 }
 
-function render(d) {
+function render(d, rerender = false) {
+  if (rerender) { ["decomp", "bench"].forEach((id) => $(id).replaceChildren()); }
   verdicts(); phaseChart(d.phases); decompTable(d.validation.decomposition_per_match);
   transitions(d.transitions); systems(d.phases, d.validation.decomposition_per_match, d.spatial);
   toggle("bound-toggle", { "0.1": "±0.1 SD", "0.2": "±0.2 SD (pre-set)", "0.3": "±0.3 SD" }, (k) => forest(d.physical, Number(k)), "0.2");
@@ -209,5 +210,5 @@ function render(d) {
 
 fetch("data/case_study.json")
   .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then((d) => { render(d); $("status").remove(); document.querySelector("main").setAttribute("aria-busy", "false"); })
+  .then((d) => { render(d); document.addEventListener("themechange", () => render(d, true)); $("status").remove(); document.querySelector("main").setAttribute("aria-busy", "false"); })
   .catch((e) => { $("status").textContent = `Could not load the data (${e.message}). Run the export pipeline first.`; $("status").classList.add("error"); });

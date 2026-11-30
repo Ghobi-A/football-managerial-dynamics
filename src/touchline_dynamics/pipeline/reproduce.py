@@ -50,7 +50,9 @@ def check_inputs(paths: Paths) -> None:
     needed = [paths.raw / "fotmob" / "leagues", paths.raw / "football_data" / "E0_2526.csv"]
     missing = [str(p) for p in needed if not p.exists()]
     if missing:
-        raise SystemExit(f"Missing {missing}. Restore data/raw from the private archive (data/README.md).")
+        raise SystemExit(
+            f"Missing {missing}. Restore data/raw from the private archive (data/README.md)."
+        )
 
 
 def stages(paths: Paths) -> list[tuple[str, object]]:

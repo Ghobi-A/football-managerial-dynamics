@@ -14,6 +14,6 @@ No source has been acquired or permission verified. Record terms, retrieval date
 Source-specific adapters should produce canonical records and a manifest. Retain raw snapshots locally only where permitted. Do not commit credentials, private player information or restricted data. Keep xG/PPDA definitions consistent or analyze providers separately. Missing tracking data is a feasibility constraint, not a reason to manufacture proxies.
 
 ## Permission status (2026-11-29)
-- **FotMob:** no written permission. The cache stays local and the fetcher is not committed. Only aggregate statistics are published, and public deployment waits for the owner's sign-off.
+- **FotMob:** no written permission. The cache stays local and the fetcher is not committed. On 2026-11-30 the owner chose to publish **aggregate statistics only** (docs and site) and accepted the risk; see `docs/decisions.md`.
 - **Football-Data.co.uk:** fair-use terms for private and academic use. The CSVs are not redistributed.
 - **StatsBomb and SkillCorner open data:** licences require attribution. Neither covers current Premier League matches, so they are suitable only for method validation.

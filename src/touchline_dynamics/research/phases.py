@@ -18,6 +18,8 @@ def coach_key(name: str | None) -> str:
 
 @dataclass(frozen=True)
 class CaseStudy:
+    """Manager timeline and team that define the case-study phases."""
+
     team_id: str
     baseline_season: str
     outgoing_manager: str
@@ -37,7 +39,7 @@ class CaseStudy:
             raise ValueError("Managers must differ")
 
 
-def assign_phases(rows: list[Row], study: CaseStudy) -> list[Row]:
+def assign_phases(rows: list[Row], study: CaseStudy) -> list[Row]:  # noqa: C901 - phase rules, fully tested
     """Assign disjoint match phases and an overlapping final-ten baseline flag.
 
     The caller must supply a complete fixture inventory. Coach mismatches and

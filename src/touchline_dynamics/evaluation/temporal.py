@@ -1,3 +1,5 @@
+"""Chronological cross-validation splits."""
+
 from collections.abc import Iterator, Sequence
 from datetime import datetime
 

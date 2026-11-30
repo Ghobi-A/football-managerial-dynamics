@@ -18,22 +18,27 @@ Row = dict[str, Any]
 
 
 def number(row: Row, key: str) -> float | None:
+    """Parse a CSV cell as float, treating blank as missing."""
     return to_number(row.get(key))
 
 
 def difference(a: float | None, b: float | None) -> float | None:
+    """Return a - b, or None if either is missing."""
     return None if a is None or b is None else a - b
 
 
 def ratio(a: float | None, b: float | None) -> float | None:
+    """Return a / b, or None if either is missing or b is zero."""
     return None if a is None or b is None or b == 0 else a / b
 
 
 def physical_row(row: Row, prefix: str = "") -> PhysicalOutput:
+    """Extract the four physical metrics (optionally the opponent's) from a row."""
     return PhysicalOutput(*(number(row, prefix + k) for k in METRICS))
 
 
 def no_red_cards(row: Row) -> bool:
+    """Return True when neither side had a player sent off."""
     return number(row, "red_cards") == 0 and number(row, "opp_red_cards") == 0
 
 

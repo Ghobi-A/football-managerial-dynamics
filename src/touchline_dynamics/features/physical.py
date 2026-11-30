@@ -11,6 +11,8 @@ DEFAULT_WEIGHTS = (0.20, 0.30, 0.25, 0.25)
 
 @dataclass(frozen=True)
 class PhysicalOutput:
+    """Team or player physical output for one match (metres and counts)."""
+
     distance_m: float | None
     running_m: float | None
     sprinting_m: float | None
@@ -22,6 +24,7 @@ class PhysicalOutput:
                 raise ValueError("Physical metrics must be finite and nonnegative")
 
     def values(self) -> tuple[float | None, ...]:
+        """Return the metrics in canonical order."""
         return (self.distance_m, self.running_m, self.sprinting_m, self.sprint_count)
 
     def per90(self, minutes: float, minimum: float = 30) -> "PhysicalOutput | None":
@@ -35,6 +38,8 @@ class PhysicalOutput:
 
 @dataclass(frozen=True)
 class PhysicalReference:
+    """League reference means and scales used to z-score physical output."""
+
     means: tuple[float, ...]
     scales: tuple[float, ...]
     size: int
@@ -53,7 +58,7 @@ def fit_reference(rows: Sequence[PhysicalOutput]) -> PhysicalReference:
     complete = [r.values() for r in rows if None not in r.values()]
     if len(complete) < 2:
         raise ValueError("Insufficient complete reference rows")
-    columns = list(zip(*complete))
+    columns = list(zip(*complete, strict=False))
     return PhysicalReference(
         tuple(mean(c) for c in columns), tuple(stdev(c) for c in columns), len(complete)
     )
@@ -73,5 +78,5 @@ def physical_score(
     values = row.values()
     if None in values:
         return None
-    z = [(x - m) / s for x, m, s in zip(values, reference.means, reference.scales)]
-    return 50 + 10 * sum(a * b for a, b in zip(w, z))
+    z = [(x - m) / s for x, m, s in zip(values, reference.means, reference.scales, strict=False)]
+    return 50 + 10 * sum(a * b for a, b in zip(w, z, strict=False))

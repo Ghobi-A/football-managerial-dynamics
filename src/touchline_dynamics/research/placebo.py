@@ -17,7 +17,7 @@ def rolling_window_sums(
 ) -> np.ndarray:
     """Sums of ``column`` over every consecutive ``window``-match run of every other team."""
     sums = []
-    for team, group in matches[matches["team_id"] != exclude_team].groupby("team_id"):
+    for _team, group in matches[matches["team_id"] != exclude_team].groupby("team_id"):
         values = group.sort_values("kickoff_utc")[column].dropna().to_numpy()
         if len(values) >= window:
             sums.extend(np.convolve(values, np.ones(window), mode="valid"))

@@ -8,15 +8,39 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install -e ".[dev,analysis]"
-      - run: ruff check .
-      - run: ruff format --diff .
-      - run: python -m pytest
-      - run: python -m touchline_dynamics demo
+          cache: pip
+      - name: Install (pinned)
+        run: python -m pip install -c requirements-lock.txt -e ".[dev,analysis]"
+      - name: Lint (AGENTS.md rules enforced by ruff)
+        run: |
+          ruff check .
+          ruff format --diff .
+      - name: Tests, including the synthetic end-to-end pipeline
+        run: python -m pytest -p no:warnings --cov=touchline_dynamics --cov-fail-under=78
+      - name: Demo
+        run: python -m touchline_dynamics demo
+      - name: Dependency vulnerability audit
+        run: pip-audit -r requirements-lock.txt --strict
+
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Browser checks against the published aggregate data
+        run: |
+          npm install --no-save playwright@1.48.2
+          npx playwright install --with-deps chromium
+          python3 -m http.server -d site 8765 &
+          sleep 1
+          node site/check_site.js /tmp

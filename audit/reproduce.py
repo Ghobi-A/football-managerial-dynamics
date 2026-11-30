@@ -64,7 +64,7 @@ def checks() -> list[tuple[str, float, float, float]]:
     out = []
     for phase in ("outgoing_baseline", "incoming_1_5", "post_preseason_1_7"):
         rows = case[case.phase == phase]
-        xp = np.mean([poisson_xpts(a, b) for a, b in zip(rows.xg, rows.opp_xg)])
+        xp = np.mean([poisson_xpts(a, b) for a, b in zip(rows.xg, rows.opp_xg, strict=True)])
         out.append(
             (
                 f"{phase} points/match",
@@ -75,7 +75,9 @@ def checks() -> list[tuple[str, float, float, float]]:
         )
         out.append((f"{phase} Poisson xPts/match", xp, ext["phases"][phase]["xpts"]["mean"], TOL))
     honey = case[case.phase.str.startswith("incoming")]
-    pois = sum(p - poisson_xpts(a, b) for p, a, b in zip(honey.points, honey.xg, honey.opp_xg))
+    pois = sum(
+        p - poisson_xpts(a, b) for p, a, b in zip(honey.points, honey.xg, honey.opp_xg, strict=True)
+    )
     out.append(("Carrick 1-17 residual (Poisson)", pois, val["poisson_residual"], TOL))
     valid = shots[~shots.is_own_goal.astype(bool)].dropna(subset=["xg"])
     probs = []
@@ -144,11 +146,16 @@ def doc_checks() -> list[tuple[str, bool]]:
         "1.15": f"{d['carrick_2526']['def_npxg']:.2f}",
         "1.06": f"{spa['blocks']['carrick_2627']['defence']['central_box']['xg_pm']:.2f}",
         "1.45×": f"{spa['blocks']['carrick_2627']['vulnerability_vs_league']['central_box']:.2f}×",
-        "[−0.17, 0.14]": "[{:.2f}, {:.2f}]".format(*phy["robustness"]["cluster_bootstrap_carrick_2526"]["ci95"]).replace("-", "−"),
+        "[−0.17, 0.14]": "[{:.2f}, {:.2f}]".format(
+            *phy["robustness"]["cluster_bootstrap_carrick_2526"]["ci95"]
+        ).replace("-", "−"),
         "+9.8": f"{scn['central_box_defence_to_carrick_2526_level']['xpts_per_season_gain']:+.1f}",
     }
     text = Path("docs/FINDINGS.md").read_text()
-    return [(f"FINDINGS.md quotes {quoted}", quoted in text and quoted == actual) for quoted, actual in expected.items()]
+    return [
+        (f"FINDINGS.md quotes {quoted}", quoted in text and quoted == actual)
+        for quoted, actual in expected.items()
+    ]
 
 
 def main() -> None:

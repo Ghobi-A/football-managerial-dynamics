@@ -1,3 +1,5 @@
+"""Expected points from goal-scoring distributions."""
+
 from math import exp, isclose, isfinite
 
 
@@ -28,6 +30,7 @@ def outcome_probabilities(rate_for: float, rate_against: float) -> tuple[float, 
 
 
 def expected_points(probs: tuple[float, float, float]) -> float:
+    """Return 3 * P(win) + P(draw) after validating the probabilities."""
     if (
         len(probs) != 3
         or any(not isfinite(p) or p < 0 or p > 1 for p in probs)

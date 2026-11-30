@@ -57,6 +57,7 @@ def _fit_sample(
 
 
 def fit_case(case_dir: Path, config: Path, output: Path) -> dict:
+    """Fit segmented models for each outcome and write them to ``output``."""
     with config.open("rb") as handle:
         study = tomllib.load(handle)["study"]
     intervention = datetime.fromisoformat(study["incoming_appointment_date"]).replace(tzinfo=UTC)
@@ -80,6 +81,7 @@ def fit_case(case_dir: Path, config: Path, output: Path) -> dict:
 
 
 def main() -> None:
+    """CLI entry point."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("case_dir", type=Path)
     parser.add_argument("config", type=Path)

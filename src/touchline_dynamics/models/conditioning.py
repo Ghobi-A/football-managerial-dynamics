@@ -1,3 +1,5 @@
+"""Exponential carryover curve: a hypothetical sensitivity tool, not a fitted fitness model."""
+
 from math import isfinite
 
 

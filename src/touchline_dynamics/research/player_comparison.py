@@ -25,7 +25,7 @@ def _per90(rows: list[Row], metric: str) -> float | None:
     return 90 * sum(x for x, _ in valid) / sum(m for _, m in valid)
 
 
-def compare_players(
+def compare_players(  # noqa: C901 - pairing rules, fully tested
     players: list[Row], matches: list[Row], before: set[str], after: set[str]
 ) -> list[Row]:
     """Compare starters in the same recorded position, excluding red-card games.

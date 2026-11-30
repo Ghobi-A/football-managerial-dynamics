@@ -29,7 +29,7 @@ The biggest available gain is rebuilding the screen in front of the back four, w
 
 ## Quick start
 
-Requires Python 3.11 or later.
+Requires Python 3.12 or later (the pinned numpy 2.5 has no 3.11 build).
 
 ```bash
 make install     # editable install with dev + analysis extras, pinned by requirements-lock.txt
@@ -43,22 +43,23 @@ Without the private data, `make test` still runs the whole pipeline on a synthet
 ## Architecture
 
 ```text
-configs/             case study parameters
-data/                local raw/interim/processed data (not committed)
-docs/                protocol, contracts, provenance, milestones
+configs/               case-study dates and analysis settings
+data/                  private raw snapshots and regenerated outputs (not committed; see data/README.md)
+docs/                  FINDINGS, briefing, recommendations, decisions log, model cards, audit, checklist
 src/touchline_dynamics/
-  data/              canonical schema and ingestion boundaries
-  features/          past-only feature generation
-  models/            expected-points baseline and conditioning sensitivity
-  evaluation/        probabilistic scoring and temporal validation
-  research/          intervention design
-notebooks/           exploratory workflow
-reports/             research paper and generated outputs
-dashboard/           future presentation layer
-tests/               deterministic unit tests
-.github/workflows/   continuous integration
+  sources/fotmob/      pure parsers for FotMob match payloads (no fetcher is published)
+  data/                canonical schema and import validation
+  features/            physical index, opponent adjustment, late-game xG
+  models/              expected points, Elo, Dixon-Coles
+  research/            validation, physical models, spatial, transitions, counterfactual, scenarios
+  evaluation/          scoring rules and chronological splits
+  pipeline/            orchestration and I/O only; `reproduce.py` runs everything
+audit/reproduce.py     independent recomputation of headline numbers and doc consistency
+reports/paper.md       research paper
+site/                  static research site (Vercel)
+tests/                 unit tests plus a synthetic 20-team end-to-end run
 ```
 
 ## Scientific boundaries
 
-Results, chance quality, pressing behaviour and physiological capacity are distinct. PPDA and running output cannot independently identify fitness. A manager change is endogenous; before/after differences are not automatically causal. No restricted third-party data should be redistributed. Existing repository license applies to code, not external datasets.
+Results, chance quality, pressing behaviour and physiological capacity are distinct. PPDA and running output cannot independently identify fitness. A manager change is endogenous; before/after differences are not automatically causal. Raw third-party data are never redistributed; only aggregate statistics are published (owner decision, `docs/decisions.md`). Existing repository license applies to code, not external datasets.

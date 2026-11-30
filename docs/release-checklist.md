@@ -1,4 +1,4 @@
-# Release-readiness checklist (audit of 29 Nov 2026)
+# Release-readiness checklist (v1.0.0, 30 Nov 2026)
 
 Status key: **Ready**, **Blocked** (with the reason), **Partial**, or **N/A**.
 
@@ -28,11 +28,11 @@ Status key: **Ready**, **Blocked** (with the reason), **Partial**, or **N/A**.
 ## Engineering
 | Item | Status | Evidence |
 |---|---|---|
-| Tests | Ready | 62 passing; ruff clean |
-| Coverage | Partial | Research and model modules 45–100%. Pipeline CLIs are mostly integration-only (0%), exercised by the reproduction run |
-| Dependency lock | Partial | `requirements-lock.txt` (Python 3.13). CI runs 3.11/3.12 unpinned |
+| Tests | Ready | 65 passing; ruff clean with AGENTS.md rules |
+| Coverage | Ready | 81% total. A synthetic 20-team end-to-end test runs every pipeline stage. CI floor 78% |
+| Dependency lock | Ready | `requirements-lock.txt` is used as constraints in CI on 3.12 and 3.13. pip-audit: no known vulnerabilities |
 | Deterministic seeds | Ready | Every random number generator is seeded (42; 7 in the audit) |
-| AGENTS.md docstring and annotation rules | Partial | New modules comply. Pre-existing PR #2–5 modules still have about 60 strict-rule findings (D104, ANN401, two C901) |
+| AGENTS.md docstring and annotation rules | Ready | Enforced by ruff (D1, ANN, C90 ≤ 10). Two pre-existing tested functions carry a documented C901 exception |
 | No credentials, raw data or fetcher in git history | Ready | History scan: the fetcher exists only in a local stash and the private tarball |
 | Private artefacts preserved | Ready | Tarball delivered to the owner |
 | Reviewable PR units | Ready | PR #6 split into stacked PRs |
@@ -40,6 +40,18 @@ Status key: **Ready**, **Blocked** (with the reason), **Partial**, or **N/A**.
 ## Publication
 | Item | Status | Evidence |
 |---|---|---|
-| Site: accuracy, mobile, dark mode, error state, keyboard | Ready | `site/check_site.js`, 10/10 checks |
-| Public deployment (Vercel) | **Blocked** | No FotMob permission for derived publication; the owner must sign off |
-| Aggregate findings in the public repo | **Blocked / owner decision** | Docs contain only aggregates, but they are still derived from FotMob |
+| Site: accuracy, mobile, dark mode, theme toggle, error state, keyboard, production CSP | Ready | `site/check_site.js`, 11/11 checks, also under the CSP preview |
+| Public deployment (Vercel) | Ready (owner action) | Owner accepted publishing aggregates. CSP headers and site data are committed. The owner connects Vercel (root `site/`) |
+| Aggregate findings in the public repo | Ready | Owner decision of 2026-11-30. A test checks the export has no match-level rows |
+
+## Reproducibility
+| Item | Status | Evidence |
+|---|---|---|
+| One command from raw data to site | Ready | `make reproduce`, about 3.5 minutes; audit 24/24 |
+| Findings match the pipeline | Ready | Doc-consistency checks in `audit/reproduce.py` |
+| Private data recoverable | Ready | Owner holds the tarball; restore steps in `data/README.md` |
+
+## Remaining owner actions
+- Connect the repository to Vercel.
+- Review and merge the stacked PRs #7 → #11 into PR #5 (I cannot merge).
+- Run `pipeline/score_future_holdout.py` after the 2026/27 season ends.
