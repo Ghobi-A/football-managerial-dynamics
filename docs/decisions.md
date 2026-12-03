@@ -14,3 +14,8 @@ Record each choice before inspecting its effect on conclusions. Changes need a d
 | 2026-11-29 | Prediction holdout | 2025/26 + 2026/27 to round 12 | Fixed before the first holdout scoring |
 | 2026-11-29 | **Deviation:** Dixon-Coles/Poisson promoted-team prior (−0.3/+0.3) and ridge (1.0) | Added *after* the first holdout scoring | The first run gave probability 0 to two matches because promoted teams' parameters diverged. This is a bug fix, but the goal models' holdout is no longer strictly untouched. Rounds 13+ of 2026/27 will be the clean holdout for these models |
 | 2026-11-30 | **Publication:** the project owner accepts the risk of publishing aggregate statistics derived from FotMob data | Aggregates only (`site/data/case_study.json`, docs) | No written FotMob permission is held. Raw pages, the fetcher and match-, player- or shot-level tables stay private. `tests/test_end_to_end.py` checks that the export contains no match-level rows. The decision is revisited if FotMob objects |
+
+## Managerial decision attribution pilot
+
+- 2026-12-03. Match-state exposure uses elapsed playing seconds, including stoppage time and excluding half-time. The primary numerical-equality comparison is 11v11. Equal-sided short-handed play is a separate state. Bench dismissals leave player counts unchanged.
+- 2026-12-03. Include a match in the exposure denominator only after its ledger reconciles to independently checked final score and on-pitch dismissals. Report missing coverage by manager. Use a separate sensitivity analysis for coarse event clocks before pooling sources.
