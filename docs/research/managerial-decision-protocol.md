@@ -17,3 +17,11 @@ Separate ex ante decision quality (information actually available before dismiss
 
 ## Acceptance
 Reproducible code, tests for event chronology/state and missingness, independently checked event ledger, coverage report, tables/figures, updated paper and portfolio narrative only after verified results. Private raw data remain private. No final holdout access or tuning. No invented events or estimates.
+
+## First implementation
+
+`touchline_dynamics.research.numerical_state` reconstructs full-duration segments from a reconciled ledger. It takes final, confirmed scoring and dismissal events on a single elapsed-playing clock. Normalize period clocks upstream and retain source order for same-second events. Exclude overturned decisions from the state ledger and retain them in the separate VAR ledger. Check team and dismissal classification against an independent source. Use `None` for unavailable or incomplete coverage and an empty tuple only when coverage confirms there were no events.
+
+Use `eleven_a_side_seconds` for the denominator. To estimate chance creation rates, attach shot events after aligning provider clocks, reconcile shot totals to the match baseline, and report xG per 90 within the state plus coverage by manager. Score or red-card changes at a shot's timestamp require verified event order. Keep the resulting comparison descriptive because score and personnel states can be affected by the manager.
+
+The [Premier League's contemporaneous report](https://www.premierleague.com/en/news/4530967/) confirms the dismissal on 5 January and United's sixth place at the time. The [club's interim accounts](https://ir.manutd.com/~/media/Files/M/Manutd-IR/Governance%20Document/2q-2026-interim-report.pdf) confirm Carrick's appointment on 13 January. The caretaker period is a separate exposure. The existing v1.0 headline results supply the unadjusted comparison. The private raw archive and a reconciled event ledger are required for an empirical exposure estimate.
