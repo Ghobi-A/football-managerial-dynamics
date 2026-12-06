@@ -164,3 +164,45 @@ def build(batch: Path, seed: int = 0) -> None:
     coverage = {"manifest_sha256": "synthetic", "expected_matches": matches, "imported_matches": matches, "partial": False,
                 "rows": {"match_team": len(teams_rows), "player_match": len(players), "shots": len(shots)}}  # fmt: skip
     (batch / "coverage.json").write_text(json.dumps(coverage))
+
+
+# --- Synthetic Football-Data.co.uk files for the Phase 5 benchmark smoke run ----------------
+FD_TEAMS = [f"Club {c}" for c in "ABCDEFGH"]
+FD_SEASONS = ["1617", "1718", "1819", "1920", "2021", "2122", "2223", "2324", "2425", "2526", "2627"]  # fmt: skip
+
+
+def _fd_rows(rng: np.random.Generator, season: str, strength: dict[str, float]) -> list[dict]:
+    """Double round robin, one round a week from 1 August; 2026/27 runs past 1 December."""
+    first = _round_robin(FD_TEAMS)
+    rounds = first + [[(a, h) for h, a in rnd] for rnd in first]
+    start = datetime(2000 + int(season[:2]), 8 + (season == "2627") * 2, 1)
+    rows = []
+    for r, rnd in enumerate(rounds):
+        for home, away in rnd:
+            date = start + timedelta(days=7 * r + int(rng.integers(0, 3)))  # varied rest days
+            lam_h, lam_a = np.exp(0.3 + strength[home] - strength[away]), np.exp(strength[away] - strength[home])  # fmt: skip
+            hg, ag = int(rng.poisson(lam_h)), int(rng.poisson(lam_a))
+            p = np.array([lam_h, 0.9, lam_a]) / (lam_h + 0.9 + lam_a)
+            odds = np.round(1 / (p * 1.04 * rng.uniform(0.95, 1.05, 3)), 2)
+            hs, as_ = int(rng.integers(5, 20)), int(rng.integers(3, 16))
+            rows.append({"Div": "E0", "Date": date.strftime("%d/%m/%Y"), "HomeTeam": home, "AwayTeam": away,
+                         "FTHG": hg, "FTAG": ag, "HS": hs, "AS": as_, "HST": hs // 3, "AST": as_ // 3,
+                         "PSCH": odds[0], "PSCD": odds[1], "PSCA": odds[2]})  # fmt: skip
+    return rows
+
+
+def build_football_data(raw: Path, seed: int = 0) -> None:
+    """Write ``E0_<season>.csv`` for every benchmark season (synthetic, eight clubs).
+
+    The 2026/27 file deliberately contains rows on and after 1 December 2026, so
+    tests can check that the Phase 5 pipeline never reads Holdout B rows.
+    """
+    rng = np.random.default_rng(seed)
+    strength = {t: float(s) for t, s in zip(FD_TEAMS, rng.normal(0, 0.3, len(FD_TEAMS)), strict=True)}  # fmt: skip
+    raw.mkdir(parents=True, exist_ok=True)
+    for season in FD_SEASONS:
+        rows = _fd_rows(rng, season, strength)
+        with (raw / f"E0_{season}.csv").open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+            writer.writeheader()
+            writer.writerows(rows)

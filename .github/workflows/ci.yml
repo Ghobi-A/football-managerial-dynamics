@@ -23,6 +23,10 @@ jobs:
         run: |
           ruff check .
           ruff format --diff .
+      - name: Frozen model code unchanged
+        run: python -m touchline_dynamics.pipeline.verify_frozen
+      - name: Phase 5 smoke run (synthetic league) and Holdout B guards
+        run: python -m pytest -p no:warnings tests/test_phase5.py tests/test_holdout_b_guards.py
       - name: Tests, including the synthetic end-to-end pipeline
         run: python -m pytest -p no:warnings --cov=touchline_dynamics --cov-fail-under=78
       - name: Demo

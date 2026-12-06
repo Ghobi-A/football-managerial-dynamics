@@ -42,6 +42,15 @@ make reproduce   # full analysis from data/raw; needs the private data archive (
 make check-site  # serve site/ and run the browser checks
 ```
 
+### Phase 5 prediction benchmark
+
+```bash
+make fetch-football-data  # Football-Data.co.uk CSVs into data/raw/football_data (Holdout B rows dropped)
+make benchmark            # verify frozen hashes, then results.json, reliability curves and figure
+```
+
+Result: no model beats the closing market on Holdout A (compromised, 490 matches); the best learned model is Elo + logit. Details: `docs/models/model-cards.md`.
+
 Without the private data, `make test` still runs the whole pipeline on a synthetic league.
 
 ## Architecture
