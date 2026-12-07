@@ -4,7 +4,7 @@
 - **`make benchmark`:** runs from raw Football-Data CSVs through the frozen `benchmark.py` to `data/processed/benchmark/results.json`. Also writes per-model reliability CSVs, `reports/figures/holdout_a_reliability.png`, and a diff of the model-card table against the results.
 - **`make verify-frozen`:** checks the three frozen files against `frozen_spec.json` and fails on any mismatch. It runs in CI and before `make benchmark`.
 - **Model card:** the Holdout A table is now rendered by `make model-card` and checked with `make model-card-check`.
-- **Reproduction:** 41 of 42 table values reproduce at 3 d.p. One Δ Brier bound differs by 0.001 and is reported, not edited. Holdout A is pinned to the 490-match snapshot. See `docs/audit/reproduction.md`.
+- **Reproduction:** 41 of 42 table values reproduce at 3 d.p. One Δ Brier bound (Elo + logit, +0.021) did not reproduce; the table was regenerated from the code (+0.020) with the owner's approval. Holdout A is pinned to the 490-match snapshot. See `docs/audit/reproduction.md`.
 - **Tests:** Holdout B guards (season incomplete, hash mismatch, on temporary copies), plus a synthetic Football-Data smoke run of the whole Phase 5 pipeline.
 - **Kaggle:** not adopted. See `docs/decisions.md`.
 
