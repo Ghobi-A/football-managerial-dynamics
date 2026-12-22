@@ -75,4 +75,6 @@ tests/                 unit tests plus a synthetic 20-team end-to-end run
 
 ## Scientific boundaries
 
-Results, chance quality, pressing behaviour and physiological capacity are distinct. PPDA and running output cannot independently identify fitness. A manager change is endogenous; before/after differences are not automatically causal. Raw third-party data are never redistributed; only aggregate statistics are published (owner decision, `docs/decisions.md`). Existing repository license applies to code, not external datasets.
+Results, chance quality, pressing behaviour and physiological capacity are distinct. PPDA and running output cannot independently identify fitness. A manager change is endogenous; before/after differences are not automatically causal. 
+
+**Data permission.** Match and running data come from FotMob without written permission. Raw data and the fetcher stay private, and only aggregate statistics are published ([decision log](docs/decisions.md), [source register](docs/source-register.md)). Existing repository license applies to code, not external datasets.

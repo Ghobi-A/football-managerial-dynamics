@@ -159,6 +159,7 @@ and `docs/recommendations.md` for the opportunity matrix and KPIs.
 
 ### 8. Data permission and reproducibility
 - FotMob pages are used privately without written permission. Raw data and the fetcher
-  are not published, and public deployment awaits a permission decision.
+  are not published. On 30 November 2026 the owner chose to publish aggregate
+  statistics only and accepted the risk (`docs/decisions.md`).
 - All analysis is reproducible with the commands in `docs/archive/findings-v1.md` and
   `docs/FINDINGS.md`, using fixed seeds and a validated manifest of SHA-256 hashes.
