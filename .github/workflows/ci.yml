@@ -31,8 +31,17 @@ jobs:
         run: python -m pytest -p no:warnings --cov=touchline_dynamics --cov-fail-under=78
       - name: Demo
         run: python -m touchline_dynamics demo
+      # Accepted advisories. Neither has a fixed release (checked 2026-12-22) and neither code
+      # path is used here. Remove each entry once a patched version can be pinned.
+      #   CVE-2026-92786 (lightgbm): needs a crafted model file plus SHAP prediction. benchmark.py
+      #     only trains in memory and calls predict_proba; it never loads a model file.
+      #   CVE-2026-137940 (pillow, via matplotlib): needs ImageMath on a crafted image. Nothing
+      #     here opens images or uses ImageMath.
       - name: Dependency vulnerability audit
-        run: pip-audit -r requirements-lock.txt --strict
+        run: >-
+          pip-audit -r requirements-lock.txt --strict
+          --ignore-vuln CVE-2026-92786
+          --ignore-vuln CVE-2026-137940
 
   site:
     runs-on: ubuntu-latest
