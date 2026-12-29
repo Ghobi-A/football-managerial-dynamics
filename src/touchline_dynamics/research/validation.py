@@ -71,7 +71,8 @@ def block_percentile(league: pd.DataFrame, value: float, window: int, exclude: s
     """Percentile of ``value`` among non-overlapping ``window``-match blocks of other teams."""
     sums = []
     for _, group in league[league["team_id"] != exclude].groupby(["team_id"]):
-        series = (group.sort_values("kickoff_utc")["points"] - group["xpts_shot"]).to_numpy()
+        ordered = group.sort_values("kickoff_utc")
+        series = (ordered["points"] - ordered["xpts_shot"]).to_numpy()
         blocks = len(series) // window
         sums.extend(series[: blocks * window].reshape(blocks, window).sum(axis=1))
     sums = np.asarray(sums)
