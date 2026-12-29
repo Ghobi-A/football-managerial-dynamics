@@ -106,3 +106,17 @@ def test_blocks_follow_kickoff_order_not_file_order():
     # By date team b has 3, 0, 0, 3: two blocks of 3. In file order they would be 6 and 0.
     result = block_percentile(league, value=4, window=2, exclude="case")
     assert result == {"percentile": 1.0, "blocks": 2}
+
+
+def test_undefined_block_percentiles_are_rejected():
+    league = pd.DataFrame(
+        {"team_id": ["b"], "kickoff_utc": ["2026-01-01"], "points": [3], "xpts_shot": [None]}
+    )
+    with pytest.raises(ValueError, match="window"):
+        block_percentile(league, 1, 0, "case")
+    with pytest.raises(ValueError, match="case residual"):
+        block_percentile(league, float("nan"), 1, "case")
+    with pytest.raises(ValueError, match="no complete"):
+        block_percentile(league, 1, 2, "case")
+    with pytest.raises(ValueError, match="missing"):
+        block_percentile(league, 1, 1, "case")
