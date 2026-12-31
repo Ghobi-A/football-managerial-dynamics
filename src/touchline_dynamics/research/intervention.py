@@ -1,3 +1,5 @@
+"""Elapsed-time terms for a single intervention."""
+
 from datetime import datetime
 
 

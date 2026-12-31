@@ -191,6 +191,7 @@ def import_matches(manifest_path: Path, output: Path, allow_partial: bool = Fals
 
 
 def main() -> None:
+    """CLI entry point."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("output", type=Path)

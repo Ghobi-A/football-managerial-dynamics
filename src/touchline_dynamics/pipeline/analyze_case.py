@@ -86,6 +86,7 @@ def analyze(batch: Path, config: Path, output: Path, team_id: str) -> dict:
 
 
 def main() -> None:
+    """CLI entry point."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("batch", type=Path)
     parser.add_argument("config", type=Path)

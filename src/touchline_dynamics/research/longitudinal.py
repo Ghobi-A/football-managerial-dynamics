@@ -19,7 +19,7 @@ def _inputs(
         raise ValueError("Times and outcomes must have equal nonzero lengths")
     if any(t.utcoffset() is None for t in times):
         raise ValueError("Times must be timezone aware")
-    if any(a >= b for a, b in zip(times, times[1:])):
+    if any(a >= b for a, b in zip(times, times[1:], strict=False)):
         raise ValueError("Times must be strictly increasing")
     if set(covariates) & {"intercept", "time_weeks", "post", "post_weeks"}:
         raise ValueError("Reserved covariate names")

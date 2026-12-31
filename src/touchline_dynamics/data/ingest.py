@@ -1,3 +1,5 @@
+"""Read and validate the minimal canonical match CSV."""
+
 import csv
 from datetime import datetime
 from pathlib import Path

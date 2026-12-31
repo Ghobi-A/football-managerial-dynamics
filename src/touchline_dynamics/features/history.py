@@ -1,3 +1,5 @@
+"""Past-only rolling features safe for pre-match forecasting."""
+
 from datetime import datetime
 
 from touchline_dynamics.data.schema import MatchTeam

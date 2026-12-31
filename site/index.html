@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beyond the Scoreline</title>
 <meta name="description" content="What drove Manchester United's 2026 managerial bounce, why it faded, and what to change.">
+<meta property="og:title" content="Beyond the Scoreline">
+<meta property="og:description" content="Carrick's early results ran 12.7 points ahead of the chances. Where the gap came from, why it faded, and what United should fix first.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#14202e">
+<script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
@@ -13,12 +18,12 @@
 <a class="skip" href="#summary">Skip to summary</a>
 <header class="masthead">
   <div class="wrap">
-    <p class="kicker">Touchline Dynamics · Case file 01 · Data to 28 Nov 2026</p>
+    <div class="topbar"><p class="kicker">Touchline Dynamics · Case file 01 · Data to 28 Nov 2026</p><button type="button" id="theme-btn" class="theme-btn" aria-label="Switch colour theme">Theme</button></div>
     <h1>Beyond the Scoreline</h1>
     <p class="dek">Carrick's United took 2.29 points a match in his first seventeen league games. The chances they created and conceded were worth about 1.5. I wanted to know how much of that was the new manager, how much came with the squad he inherited, and how much was finishing that was never going to last.</p>
     <nav class="toc" aria-label="Sections">
       <a href="#summary">Summary</a><a href="#attribution">Attribution</a><a href="#systems">Amorim v Carrick</a>
-      <a href="#physical">Physical output</a><a href="#shots">Shot map</a><a href="#diagnosis">Diagnosis</a>
+      <a href="#physical">Physical output</a><a href="#pressing">Pressing</a><a href="#shots">Shot map</a><a href="#diagnosis">Diagnosis</a>
       <a href="#recommendations">Recommendations</a><a href="#simulator">Simulator</a><a href="#benchmark">Prediction</a><a href="#methods">Methods</a>
     </nav>
   </div>
@@ -78,6 +83,17 @@
       <div id="forest" class="chart" role="img" aria-labelledby="cap-forest"></div>
     </figure>
     <p class="note" id="forest-note"></p>
+  </section>
+
+  <section id="pressing" aria-labelledby="h-press">
+    <h2 id="h-press"><span class="num">03b</span> Pressing fell at the handover, not at the end</h2>
+    <p class="lede">Each number compares United with the other teams playing that same weekend, which strips out weather, fixture pile-ups and end-of-season tiredness. Amorim's side pressed harder than the league. Under Carrick in 2025/26 opponents passed far more freely, and that is where the drop happened. His last few matches in 2026/27 show pressing and sprinting coming back up, not collapsing.</p>
+    <div class="toggle" id="press-toggle" role="group" aria-label="Metric"></div>
+    <figure>
+      <figcaption id="cap-press">Mean by period, in standard deviations from same-round teams, with 95% bootstrap intervals.</figcaption>
+      <div id="press-chart" class="chart" role="img" aria-labelledby="cap-press"></div>
+    </figure>
+    <p class="note" id="press-note"></p>
   </section>
 
   <section id="shots" aria-labelledby="h-shots">
@@ -180,13 +196,13 @@
         <li>Running metrics measure output, not fitness. FotMob does not publish its speed thresholds.</li>
         <li>Opponent adjustment uses whole-season data, so it describes rather than forecasts.</li>
         <li>Pressing, rest defence and spacing need event and tracking data I do not have.</li>
-        <li>FotMob data are used privately without written permission. Only aggregates appear here, and this page is not publicly deployed.</li>
+        <li>The match data come from FotMob, used without written permission. Only aggregate statistics are published here. Raw data and match-level tables stay private.</li>
         <li>Every headline number is reproduced independently in <code>docs/audit/reproduction.md</code>.</li>
       </ul>
     </div>
   </section>
 </main>
-<footer class="wrap"><p>Touchline Dynamics is an independent research project with no club affiliation.</p></footer>
+<footer class="wrap"><p>Code, methods and audit: <a href="https://github.com/Ghobi-A/football-managerial-dynamics">GitHub</a>. Touchline Dynamics is an independent research project with no club affiliation.</p></footer>
 <script src="app.js"></script>
 </body>
 </html>

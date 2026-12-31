@@ -69,6 +69,7 @@ def run(batch: Path, case_dir: Path, team: str, out: Path) -> dict:
         "spatial": {**spatial, "league_zone_xg_pm": league_zone_rates(batch)},
         "transitions": [{k: t[k] for k in ("team", "incoming", "first_match", "bounce_points_minus_xpts", "bounce_xgd_adj_change")} for t in counter["transitions"]],
         "scenarios": load("scenarios.json"),
+        "falloff": {k: load("falloff.json")[k] for k in ("block_means", "step_changes", "trends", "possession_by_block")},
         "scenario_grid": scenario_grid(batch, team),
     }  # fmt: skip
     bench = case_dir.parent / "benchmark" / "benchmark.json"

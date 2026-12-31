@@ -69,11 +69,20 @@ def residual_test(window: pd.DataFrame, draws: int = DRAWS) -> dict[str, float]:
 
 def block_percentile(league: pd.DataFrame, value: float, window: int, exclude: str) -> dict:
     """Percentile of ``value`` among non-overlapping ``window``-match blocks of other teams."""
+    if window <= 0:
+        raise ValueError("window must contain at least one match")
+    if not np.isfinite(value):
+        raise ValueError("case residual must be finite")
     sums = []
     for _, group in league[league["team_id"] != exclude].groupby(["team_id"]):
-        series = (group.sort_values("kickoff_utc")["points"] - group["xpts_shot"]).to_numpy()
+        ordered = group.sort_values("kickoff_utc")
+        series = (ordered["points"] - ordered["xpts_shot"]).to_numpy()
         blocks = len(series) // window
         sums.extend(series[: blocks * window].reshape(blocks, window).sum(axis=1))
+    if not sums:
+        raise ValueError("no complete comparison blocks")
+    if not np.isfinite(sums).all():
+        raise ValueError("comparison blocks contain missing or non-finite residuals")
     sums = np.asarray(sums)
     return {"percentile": float((sums < value).mean()), "blocks": len(sums)}
 

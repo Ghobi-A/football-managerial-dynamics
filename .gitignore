@@ -21,5 +21,4 @@ reports/figures/*
 !reports/figures/.gitkeep
 *.nc
 *.parquet
-site/data/
 private_artefacts/

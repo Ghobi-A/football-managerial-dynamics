@@ -5,7 +5,11 @@ import pytest
 
 from touchline_dynamics.models.expected_points import goal_distribution, shot_outcome_probabilities
 from touchline_dynamics.research.match_state import minutes_by_state, validate_scores
-from touchline_dynamics.research.validation import add_shot_xpts, residual_test
+from touchline_dynamics.research.validation import (
+    add_shot_xpts,
+    block_percentile,
+    residual_test,
+)
 
 
 def test_poisson_binomial_matches_enumeration():
@@ -88,3 +92,31 @@ def test_decomposition_sums_to_recorded_goals():
     table = decompose(case, shots, "u")
     assert accounting_gap(table).abs().max() < 1e-9
     assert table.loc["p", "att_own_goals"] == 1 and table.loc["p", "def_own_goals"] == 0
+
+
+def test_blocks_follow_kickoff_order_not_file_order():
+    league = pd.DataFrame(
+        {
+            "team_id": ["b"] * 4 + ["case"] * 4,
+            "kickoff_utc": ["2026-01-04", "2026-01-01", "2026-01-03", "2026-01-02"] * 2,
+            "points": [3, 3, 0, 0] + [9] * 4,
+            "xpts_shot": [0.0] * 8,
+        }
+    )
+    # By date team b has 3, 0, 0, 3: two blocks of 3. In file order they would be 6 and 0.
+    result = block_percentile(league, value=4, window=2, exclude="case")
+    assert result == {"percentile": 1.0, "blocks": 2}
+
+
+def test_undefined_block_percentiles_are_rejected():
+    league = pd.DataFrame(
+        {"team_id": ["b"], "kickoff_utc": ["2026-01-01"], "points": [3], "xpts_shot": [None]}
+    )
+    with pytest.raises(ValueError, match="window"):
+        block_percentile(league, 1, 0, "case")
+    with pytest.raises(ValueError, match="case residual"):
+        block_percentile(league, float("nan"), 1, "case")
+    with pytest.raises(ValueError, match="no complete"):
+        block_percentile(league, 1, 2, "case")
+    with pytest.raises(ValueError, match="missing"):
+        block_percentile(league, 1, 1, "case")

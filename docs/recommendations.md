@@ -1,6 +1,6 @@
 # Recommendations and opportunity matrix
 
-Recommendations follow from `findings-v2.md`. "Impact" is the scenario tool's
+Recommendations follow from `docs/FINDINGS.md`. "Impact" is the scenario tool's
 projection on United's 2026/27 shots (`pipeline/scenario_case.py`): what the
 change would be worth *if achieved*, holding shot volumes fixed. Its interval
 reflects match-to-match variation only. It is not the probability that coaching

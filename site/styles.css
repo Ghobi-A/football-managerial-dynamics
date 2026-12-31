@@ -64,7 +64,8 @@ table.matrix th { text-align: left; }
 .muted td { color: var(--ink-soft); }
 .wide { overflow-x: auto; display: block; }
 .chart svg, .pitch svg { width: 100%; height: auto; display: block; }
-.chart text, .pitch text { fill: var(--ink-soft); font: 11px var(--mono); }
+.chart text, .pitch text { font: 11px var(--mono); }
+.chart text:not([fill]), .pitch text:not([fill]) { fill: var(--ink-soft); }
 .toggle { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
 .toggle button { font: 500 13px var(--mono); background: transparent; color: var(--ink); border: 1px solid var(--rule); padding: 6px 12px; cursor: pointer; }
 .toggle button[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
@@ -99,3 +100,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .controls input { margin-bottom: 20px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 html { scroll-behavior: smooth; }
+
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.theme-btn { font: 500 12px var(--mono); background: transparent; color: var(--ink); border: 1px solid var(--rule); padding: 4px 10px; cursor: pointer; }
+footer a { color: var(--ink); }

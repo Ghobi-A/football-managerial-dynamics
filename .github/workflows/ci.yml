@@ -8,15 +8,52 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install -e ".[dev,analysis]"
-      - run: ruff check .
-      - run: ruff format --diff .
-      - run: python -m pytest
-      - run: python -m touchline_dynamics demo
+          cache: pip
+      - name: Install (pinned)
+        run: python -m pip install -c requirements-lock.txt -e ".[dev,analysis]"
+      - name: Lint (AGENTS.md rules enforced by ruff)
+        run: |
+          ruff check .
+          ruff format --diff .
+      - name: Frozen model code unchanged
+        run: python -m touchline_dynamics.pipeline.verify_frozen
+      - name: Phase 5 smoke run (synthetic league) and Holdout B guards
+        run: python -m pytest -p no:warnings tests/test_phase5.py tests/test_holdout_b_guards.py
+      - name: Tests, including the synthetic end-to-end pipeline
+        run: python -m pytest -p no:warnings --cov=touchline_dynamics --cov-fail-under=78
+      - name: Demo
+        run: python -m touchline_dynamics demo
+      # Accepted advisories. Neither has a fixed release (checked 2026-12-22) and neither code
+      # path is used here. Remove each entry once a patched version can be pinned.
+      #   CVE-2026-92786 (lightgbm): needs a crafted model file plus SHAP prediction. benchmark.py
+      #     only trains in memory and calls predict_proba; it never loads a model file.
+      #   CVE-2026-137940 (pillow, via matplotlib): needs ImageMath on a crafted image. Nothing
+      #     here opens images or uses ImageMath.
+      - name: Dependency vulnerability audit
+        run: >-
+          pip-audit -r requirements-lock.txt --strict
+          --ignore-vuln CVE-2026-92786
+          --ignore-vuln CVE-2026-137940
+
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Browser checks against the published aggregate data
+        run: |
+          npm install --no-save playwright@1.48.2
+          npx playwright install --with-deps chromium
+          python3 -m http.server -d site 8765 &
+          sleep 1
+          node site/check_site.js /tmp

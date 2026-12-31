@@ -40,7 +40,7 @@ def team_physical(payload: Mapping[str, Any], period: str = "All") -> dict[str, 
             if len(pair) != 2:
                 raise ValueError("Expected home/away pair")
             name = METRICS[KEYS.index(key)]
-            for side, value in zip(metrics, pair):
+            for side, value in zip(metrics, pair, strict=False):
                 metrics[side][name] = _number(value)
     return {side: PhysicalOutput(**values) for side, values in metrics.items()}
 

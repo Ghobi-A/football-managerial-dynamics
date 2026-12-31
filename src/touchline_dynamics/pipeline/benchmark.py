@@ -73,7 +73,7 @@ def prematch_features(data: pd.DataFrame) -> pd.DataFrame:
     """
     elo, history, last = Elo(), defaultdict(lambda: deque(maxlen=ROLL)), {}
     rows, season = {}, None
-    for date, day in data.groupby("date", sort=True):
+    for _date, day in data.groupby("date", sort=True):
         if season is not None and day.season.iloc[0] != season:
             elo.new_season()
         season = day.season.iloc[0]

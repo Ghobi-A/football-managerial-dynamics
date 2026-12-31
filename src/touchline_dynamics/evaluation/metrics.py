@@ -1,3 +1,5 @@
+"""Proper scoring rules for W/D/L forecasts."""
+
 from math import isclose, isfinite, log
 
 
